@@ -13,9 +13,9 @@ export class ReviveCommerce {
     this.operations = new Map();
   }
 
-  continueRun(runId) {
+  continueRun(runId, { replacePendingId } = {}) {
     if (this.operations.has(runId)) return this.operations.get(runId);
-    const task = this.purchaseAndConsume(runId).finally(() => this.operations.delete(runId));
+    const task = this.purchaseAndConsume(runId, replacePendingId).finally(() => this.operations.delete(runId));
     this.operations.set(runId, task);
     return task;
   }
@@ -52,19 +52,36 @@ export class ReviveCommerce {
     return result;
   }
 
-  async purchaseAndConsume(runId) {
+  async purchaseAndConsume(runId, replacePendingId) {
     // A retry after a lost response returns the same consume receipt. It must
     // happen BEFORE opening any new order, even when the balance is now zero.
     try { return await this.consume(runId); } catch (error) {
       if (error.code !== 'NO_CREDIT') throw error;
     }
-    const state = await this.request('/state');
+    let state = await this.request('/state');
     if (state.balances?.[REVIVE_PRODUCT.grants[0]] > 0) return this.consume(runId);
     const product = state.catalog?.products?.find((p) => p.id === REVIVE_PRODUCT.id);
     if (!state.ready) throw fail('purchase-unavailable');
     this.validate(product);
     let order = state.pendingOrder;
-    if (order && order.productId !== product.id) throw fail('ORDER_PENDING');
+    if (order && order.productId !== product.id && typeof replacePendingId === 'string' && order.id === replacePendingId) {
+      // Only replace the exact order the player explicitly agreed to cancel.
+      // Recover a completed payment first; never revoke a purchased skin.
+      try { await this.complete(order); } catch (error) {
+        if (error.code !== 'PAYMENT_NOT_FOUND') throw error;
+        try { await this.request(`/orders/${encodeURIComponent(order.id)}/cancel`, {}); }
+        catch (cancelError) {
+          if (cancelError.code !== 'ORDER_ALREADY_PAID') throw cancelError;
+          await this.complete(order);
+        }
+      }
+      state = await this.request('/state');
+      if (state.balances?.[REVIVE_PRODUCT.grants[0]] > 0) return this.consume(runId);
+      order = state.pendingOrder;
+    }
+    if (order && order.productId !== product.id) {
+      throw Object.assign(fail('ORDER_PENDING'), { orderId: order.id });
+    }
     // New platform orders bank the paid life atomically with the wallet debit,
     // even if the app closes before the completion callback arrives.
     if (!order) order = await this.request('/orders', { product_id: product.id, managed: true });

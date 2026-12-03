@@ -1,5 +1,5 @@
 import { HEROES } from './data/heroes.js?build=20260828i';
-import { ReviveCommerce } from './commerce/ReviveCommerce.js?build=20261203b';
+import { ReviveCommerce } from './commerce/ReviveCommerce.js?build=20261203c';
 import { SkinCommerce } from './commerce/SkinCommerce.js?build=20261203b';
 import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20261203b';
 import { WEAPONS } from './data/weapons.js?build=20260827b';
@@ -11,7 +11,7 @@ import { singleFlight, startFreshRun } from './game/runLifecycle.js?build=202609
 import { defaultProfile, initPlatform } from './platform/usion.js?build=20261203b';
 import { createI18n } from './ui/i18n.js?build=20260826l';
 import { installInteractionGuards } from './ui/interactionGuards.js?build=20260826h';
-import { UIController } from './ui/UIController.js?build=20261203b';
+import { UIController } from './ui/UIController.js?build=20261203c';
 import { gameViewportSize, installAutoLandscape, requestLandscape } from './ui/orientation.js?build=20260826b';
 
 async function boot() {

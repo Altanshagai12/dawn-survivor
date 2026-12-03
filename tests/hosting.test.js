@@ -21,7 +21,7 @@ test('static gameplay uses authenticated platform commerce and preserves legacy 
   assert.match(purchaseApi, /verify-pending/);
   assert.match(purchaseApi, /already_settled/);
   const skins = await readFile(new URL('../src/data/skins.js', import.meta.url), 'utf8');
-  const main = await readFile(new URL('../src/main.js?build=20261203b', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js?build=20261203c', import.meta.url), 'utf8');
   assert.match(skins, /SKIN_ACCESS_MODE = 'paid'/);
   assert.match(main, /new SkinCommerce/);
 });
@@ -30,7 +30,7 @@ test('runtime uses Phaser 4 group iteration and real Usion SDK calls', async () 
   const gameDir = new URL('../src/game/', import.meta.url);
   const modules = (await readdir(gameDir)).filter((file) => file.endsWith('.js'));
   const gameCode = (await Promise.all(modules.map((file) => readFile(new URL(file, gameDir), 'utf8')))).join('\n');
-  const platformCode = await readFile(new URL('../src/platform/usion.js?build=20261203b', import.meta.url), 'utf8');
+  const platformCode = await readFile(new URL('../src/platform/usion.js?build=20261203c', import.meta.url), 'utf8');
   assert.ok(!gameCode.includes('.children.iterate'));
   assert.ok(!gameCode.includes('.setTintFill('));
   assert.ok(gameCode.includes('getWorldPoint'));
@@ -44,10 +44,10 @@ test('runtime uses Phaser 4 group iteration and real Usion SDK calls', async () 
 
 test('mobile boots directly into automatic landscape with dedicated Hina ability input', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const main = await readFile(new URL('../src/main.js?build=20261203b', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js?build=20261203c', import.meta.url), 'utf8');
   const orientation = await readFile(new URL('../src/ui/orientation.js', import.meta.url), 'utf8');
   const input = await readFile(new URL('../src/game/InputController.js', import.meta.url), 'utf8');
-  const weaponAudio = await readFile(new URL('../src/game/PremiumWeaponAudio.js?build=20261203b', import.meta.url), 'utf8');
+  const weaponAudio = await readFile(new URL('../src/game/PremiumWeaponAudio.js?build=20261203c', import.meta.url), 'utf8');
   const css = await readFile(new URL('../styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /orientation-gate|ROTATE TO LANDSCAPE/);
   assert.match(html, /id="ability-button"/);
@@ -60,8 +60,8 @@ test('mobile boots directly into automatic landscape with dedicated Hina ability
   assert.match(css, /#game canvas[^}]*width:\s*100%\s*!important[^}]*height:\s*100%\s*!important/s);
   assert.match(main, /GameScene\.js\?build=20261203b/);
   assert.match(main, /runLifecycle\.js\?build=20260901i/);
-  assert.match(main, /UIController\.js\?build=20261203b/);
-  assert.match(html, /main\.js\?build=20261203b/);
+  assert.match(main, /UIController\.js\?build=20261203c/);
+  assert.match(html, /main\.js\?build=20261203c/);
   assert.match(html, /weapon-shop\.css\?build=20260903f/);
   assert.match(html, /loadout\.css\?build=20260903d/);
   assert.match(main, /resolution:\s*gameRenderResolution\(window\.devicePixelRatio, renderProfile\)/);

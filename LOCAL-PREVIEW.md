@@ -34,7 +34,7 @@ the result screen Retry button. Normal play has none of these overrides.
 
 ## Validation
 
-`npm run check`: 304 passing tests, including parity, saturation/reservation,
+`npm run check`: 308 passing tests, including parity, saturation/reservation,
 network timeout/retry, and immediate result/stale replay response regressions.
 Browser checks: 1280x720 and 844x390, settings, boss, all-upgrade short run,
 offline result, retry, and replay. These are desktop browser observations,
@@ -79,6 +79,8 @@ of this release. Production release validation is recorded below.
 2. Owner-register the complete output of `node scripts/print-store-catalog.mjs`
    via `PUT /commerce/{service_id}/catalog` (version `weapon-store-20261203-v2`).
    Do not register only the new life product or overwrite the skin catalog.
+   Production readback confirms all 41 products exactly match this document;
+   the original 40 skin products are unchanged.
 3. Deploy the game, verify real Usions mobile/web confirmation sheets and a
    separately authorized payment. No real feed post or payment was made here.
 
@@ -89,6 +91,11 @@ hidden until an authenticated account has a banked life or the exact live
 life atomically with payment even when the completion callback is lost.
 Phone-size browser QA confirmed a playable 4.98-second MP4, cancelled share,
 simulated paid continuation, a running clock, and no second revive offer.
+The real production Usions host uploaded a 4.991867-second, 960×524 MP4 and
+displayed it in the localized Feed confirmation dialog. It was cancelled without
+posting. An unfinished skin order is recoverable from the defeat screen through
+a second, explicitly labelled cancel-and-continue press, bound to the exact
+previous order. Paid skins and payment/cancellation races are preserved.
 
 ## Last-five-second gameplay video
 

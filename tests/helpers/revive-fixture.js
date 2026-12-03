@@ -1,4 +1,4 @@
-import { REVIVE_PRODUCT, ReviveCommerce } from '../../src/commerce/ReviveCommerce.js?build=20261203b';
+import { REVIVE_PRODUCT, ReviveCommerce } from '../../src/commerce/ReviveCommerce.js?build=20261203c';
 
 export function reviveFixture(wallet = async () => ({ success: true })) {
   const state = { balance: 0, charged: 0, orders: [], consumed: new Set(), failComplete: false, loseConsumeReply: false };
@@ -32,10 +32,16 @@ export function reviveFixture(wallet = async () => ({ success: true })) {
       state.orders.push(order); return order;
     }
     const order = state.orders.find((o) => path.includes(`/${o.id}/`));
-    if (path.endsWith('/cancel')) { order.status = 'cancelled'; return order; }
+    if (path.endsWith('/cancel')) {
+      if (order.paid) error('ORDER_ALREADY_PAID');
+      order.status = 'cancelled'; return order;
+    }
     if (!order?.paid) error('PAYMENT_NOT_FOUND');
     if (state.failComplete) error('store-unavailable');
-    if (order.status !== 'completed') { order.status = 'completed'; state.balance++; }
+    if (order.status !== 'completed') {
+      order.status = 'completed';
+      if (order.productId === REVIVE_PRODUCT.id) state.balance++;
+    }
     return { order, balances: { 'continue:life': state.balance } };
   };
   return { state, platform, request, commerce: new ReviveCommerce({ platform, request }) };

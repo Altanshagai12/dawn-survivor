@@ -74,13 +74,17 @@ export class ResultActions {
       this.lock(true);
       this.status.textContent = mn ? 'Төлбөр шалгаж байна…' : 'Checking payment…';
       try {
-        await commerce.continueRun(runId);
+        await commerce.continueRun(runId, { replacePendingId: session.replacePendingId });
         if (this.session === session) onRevive();
       } catch (error) {
         if (this.session !== session) return;
+        session.replacePendingId = error.code === 'ORDER_PENDING' ? error.orderId : null;
+        this.revive.textContent = session.replacePendingId
+          ? (mn ? 'Өмнөх захиалгыг цуцлаад үргэлжлүүлэх · 500₮' : 'Cancel previous order and continue · 500₮')
+          : reviveLabel;
         const cancelled = error.code === 'payment-cancelled';
         this.status.textContent = cancelled ? '' : error.code === 'ORDER_PENDING'
-          ? (mn ? 'Өмнөх худалдан авалтаа эхлээд дуусгана уу.' : 'Finish your previous purchase first.')
+          ? (mn ? 'Дуусаагүй захиалга байна. Дээрх товчоор төлөгдөөгүй захиалгаа цуцалж болно. Авсан skin хэвээр үлдэнэ.' : 'An unfinished order is open. Use the button above to cancel it if unpaid. Purchased skins are preserved.')
           : (mn ? 'Үргэлжлүүлж чадсангүй. Дахин шалгахдаа давхар төлбөр авахгүй.' : 'Could not continue. Retry safely without a duplicate charge.');
       } finally {
         if (this.session === session) { this.lock(false); this.share.disabled = !!session.shared; }

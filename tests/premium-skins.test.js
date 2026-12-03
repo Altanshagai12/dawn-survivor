@@ -305,7 +305,7 @@ test('weapon selection renders independent carousel art and starts the selected 
   const controller = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/ui/WeaponLoadoutController.js?build=20261203b', import.meta.url), 'utf8'));
   const ui = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/UIController.js?build=20261203b', import.meta.url), 'utf8'));
+    new URL('../src/ui/UIController.js?build=20261203c', import.meta.url), 'utf8'));
   assert.match(controller, /this\.previewSkin\(weapon\.id\)/);
   assert.match(controller, /weaponArtForSkin\(options\[/);
   assert.match(controller, /setWeaponSkin\(this\.profile, weaponId,/);
