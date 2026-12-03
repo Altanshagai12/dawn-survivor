@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./styles.css?build=20261001a" />
     <link rel="stylesheet" href="./loadout.css?build=20260903d" />
     <link rel="stylesheet" href="./weapon-shop.css?build=20260903f" />
+    <link rel="stylesheet" href="./play-polish.css?build=20261203a" />
     <script src="https://usions.com/usion-sdk.js"></script>
     <script src="https://usions.com/vendor/phaser/4.2.1/phaser.min.js"></script>
   </head>
@@ -23,6 +24,7 @@
       <section id="menu" class="screen hidden" aria-labelledby="game-title">
         <header class="loadout-header">
           <h1 id="game-title">DAWN <span>SURVIVOR</span></h1>
+          <button id="menu-settings" class="secondary" type="button">Settings</button>
         </header>
         <div class="loadout-selection">
           <div class="loadout-heroes" aria-label="Hero selection">
@@ -84,6 +86,7 @@
           <p class="eyebrow">NIGHT PAUSED</p>
           <h2 data-i18n="paused">Paused</h2>
           <button id="resume-button" class="primary" data-i18n="resume">RESUME</button>
+          <button id="pause-settings" class="secondary" type="button">Settings</button>
           <button id="quit-button" class="secondary" data-i18n="endRun">END RUN</button>
         </div>
       </section>
@@ -99,6 +102,8 @@
             <div><strong id="result-level">1</strong><span data-i18n="level">LEVEL</span></div>
           </div>
           <div id="friends-board" class="friends-board"></div>
+          <div class="result-sync"><span id="result-sync-status" role="status"></span><button id="result-sync-retry" type="button" class="secondary hidden">Retry</button></div>
+          <p id="result-performance" class="settings-note hidden"></p>
           <button id="again-button" class="primary" data-i18n="again">PLAY AGAIN</button>
           <button id="menu-button" class="secondary" data-i18n="loadout">CHANGE LOADOUT</button>
         </div>
@@ -110,6 +115,7 @@
         <div id="aim-stick" class="stick stick--aim"><i></i></div>
       </div>
       <div id="toast" class="toast hidden"></div>
+      <output id="performance-display" class="performance-display hidden" aria-label="Performance"></output>
     </main>
     <script type="module" src="./src/main.js?build=20261001a"></script>
   </body>

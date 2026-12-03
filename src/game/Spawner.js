@@ -174,12 +174,14 @@ export class Spawner {
     this.scene.activeBoss = sprite;
     if (arena) this.scene.barrier?.activate(arena.center.x, arena.center.y);
     this.scene.ui.toast(`${definition.name} approaches`, 2400);
-    this.scene.cameras.main.shake(500, .006);
+    if (this.scene.ui.preferences?.shake !== false) this.scene.cameras.main.shake(500, .006);
     return sprite;
   }
 
   releaseEnemy(enemy) {
     if (!enemy?.active) return;
+    enemy.chargeTell?.forEach((node) => node.destroy());
+    enemy.chargeTell = null;
     enemy.setVelocity(0, 0).disableBody?.(true, true);
     enemy.setActive(false).setVisible(false);
     enemy.groundShadow?.setActive(false).setVisible(false);

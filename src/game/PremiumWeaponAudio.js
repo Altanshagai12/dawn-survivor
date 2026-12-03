@@ -20,6 +20,7 @@ export class PremiumWeaponAudio {
       || this.host.AudioContext || this.host.webkitAudioContext;
     this.fetcher = options.fetcher || this.host.fetch?.bind(this.host) || globalThis.fetch?.bind(globalThis);
     this.voiceCap = options.voiceCap || 12;
+    this.enabled = options.enabled !== false;
     this.context = null;
     this.lastVoiceAt = 0;
     this.pendingBuffers = new Map();
@@ -60,7 +61,7 @@ export class PremiumWeaponAudio {
     this.weaponBus = this.context.createGain();
     this.impactBus = this.context.createGain();
     this.compressor = this.context.createDynamicsCompressor();
-    this.master.gain.value = .58;
+    this.master.gain.value = this.enabled ? .58 : 0;
     this.weaponBus.gain.value = .98;
     this.impactBus.gain.value = .82;
     this.compressor.threshold.value = -18;
@@ -82,6 +83,11 @@ export class PremiumWeaponAudio {
       if (!bytes || !this.context) continue;
       try { this.buffers.set(key, await this.context.decodeAudioData(bytes.slice(0))); } catch { /* synthesized fallback */ }
     }
+  }
+
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    if (this.master) this.master.gain.value = enabled ? .58 : 0;
   }
 
   variant(event, count) {

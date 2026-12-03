@@ -74,6 +74,10 @@ async function boot() {
     }
   });
   platform.releaseBack();
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('lab')) {
+    const { installLocalLab } = await import('../tests/local-polish-lab.js');
+    installLocalLab(game, ui, profile);
+  }
 }
 
 boot().catch((error) => {

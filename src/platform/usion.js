@@ -4,7 +4,8 @@ const LOCAL_RECORD_KEY = 'dawn-best-survival-ms-v1';
 function localAdapter() {
   return {
     embedded: false,
-    config: { language: navigator.language?.startsWith('mn') ? 'mn' : 'en', theme: 'dark' },
+    config: { language: new URLSearchParams(globalThis.location?.search || '').get('lang')
+      || (navigator.language?.startsWith('mn') ? 'mn' : 'en'), theme: 'dark' },
     async loadProfile() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; } catch { return null; }
     },

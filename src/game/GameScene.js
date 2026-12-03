@@ -1,4 +1,7 @@
 import { HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20260902e';
+import { FrameMonitor, visualBudget } from './PlayPreferences.js';
+import { CombatReadability } from './CombatReadability.js';
+import { ResultSync } from '../platform/ResultSync.js';
 import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20260828i';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
@@ -49,6 +52,10 @@ export class GameScene extends Phaser.Scene {
     this.activeVfx = 0;
     this.skinWeaponKey = null;
     this.weaponlessHeroAtlas = null;
+    this.frameMonitor = new FrameMonitor();
+    this.deferredVolleys = 0;
+    this.autoReduced = false;
+    this.diagnosticsAt = 0;
   }
 
   preload() {
@@ -82,6 +89,8 @@ export class GameScene extends Phaser.Scene {
       memory: navigator.deviceMemory || 8,
     });
     this.createWorld();
+    this.basePerformance = { ...this.performance };
+    this.readability = new CombatReadability(this);
     createGameTextures(this);
     this.createGroups();
     this.createPlayer();
@@ -99,6 +108,8 @@ export class GameScene extends Phaser.Scene {
     this.summons = new SummonSystem(this);
     this.upgradeEffects = new UpgradeEffectSystem(this);
     this.bindUi();
+    this.ui.onPreferencesChange = () => this.applyPreferences();
+    this.applyPreferences();
     this.ui.showGame();
     this.abilityButton = document.getElementById('ability-button');
     this.abilityButton?.classList.toggle('hidden', this.state.hero.id !== 'hina');
@@ -154,6 +165,22 @@ export class GameScene extends Phaser.Scene {
 
   update(_time, deltaMs) {
     if (this.ended || this.choiceOpen) return;
+    this.frameMonitor.add(deltaMs, this.bullets.countActive(true), this.enemies.countActive(true));
+    this.readability.update(this.time.now);
+    if (this.time.now >= this.diagnosticsAt) {
+      this.diagnosticsAt = this.time.now + 1000;
+      const stats = this.frameMonitor.snapshot();
+      if (this.frameMonitor.samples.length >= 120) {
+        if (stats.p95 > 28) this.autoReduced = true;
+        else if (stats.p95 < 19) this.autoReduced = false;
+      }
+      this.applyPreferences();
+      const display = document.getElementById('performance-display');
+      if (display) {
+        display.classList.toggle('hidden', !this.ui.preferences?.diagnostics);
+        display.textContent = `${stats.fps} FPS · p95 ${stats.p95} ms\n${this.bullets.countActive(true)} / 420 bullets · ${this.enemies.countActive(true)} enemies\n${this.deferredVolleys} deferred · FX ${this.reducedEffects ? 'LOW' : 'FULL'}`;
+      }
+    }
     const deltaSeconds = Math.min(deltaMs, 50) / 1000;
     this.state.tick(deltaSeconds);
     if (this.state.elapsed >= RUN_SECONDS) { this.endRun(true); return; }
@@ -206,6 +233,14 @@ export class GameScene extends Phaser.Scene {
       if (distance < bestDistance) { best = enemy; bestDistance = distance; }
     });
     return best;
+  }
+
+  applyPreferences() {
+    const preferences = this.ui.preferences || {};
+    this.reducedEffects = preferences.effects === 'reduced' || (preferences.effects !== 'full' && this.autoReduced);
+    this.performance = visualBudget(this.basePerformance, this.reducedEffects);
+    if (this.premiumVfx) this.premiumVfx.cap = this.performance.premiumVfxCap;
+    this.weaponAudio?.setEnabled(preferences.sound !== false);
   }
 
   syncAbilityCooldown() {
@@ -330,18 +365,38 @@ export class GameScene extends Phaser.Scene {
     if (survivalMs === 600_000) {
       this.profile.bestCompletionLevel = Math.max(this.profile.bestCompletionLevel || 0, result.level);
     }
-    await Promise.all([
-      this.platform.saveProfile(this.profile),
-      this.platform.submitScore(survivalMs, {
+    // Show the finished run before waiting for the network. Scope callbacks to
+    // this result so an old response cannot reopen it during the next run.
+    this.ui.showResult(result, []);
+    const token = {};
+    const ui = this.ui;
+    const platform = this.platform;
+    const profile = this.profile;
+    ui.resultToken = token;
+    const sync = new ResultSync({
+      profile: () => platform.saveProfile(structuredClone(profile)),
+      score: () => platform.submitScore(survivalMs, {
         metric: 'survival_ms', duration_ms: survivalMs, survivalMs,
         won, kills: result.kills, level: result.level,
       }),
-    ]);
-    const friends = await this.platform.friends();
-    this.ui.showResult(result, friends);
+    }, (status) => {
+      if (ui.resultToken !== token) return;
+      ui.setResultSync?.(status, () => { void sync.start(); });
+      if (status === 'saved') Promise.resolve().then(() => platform.friends()).then((friends) => {
+        if (ui.resultToken === token) ui.renderFriends?.(friends);
+      }).catch(() => {});
+    });
+    void sync.start();
+    const performance = document.getElementById('result-performance');
+    if (performance) {
+      const stats = this.frameMonitor.snapshot();
+      performance.classList.toggle('hidden', !ui.preferences?.diagnostics);
+      performance.textContent = `p95 ${stats.p95} ms · ${stats.slowPercent}% > 34 ms · peak ${stats.peakEnemies} enemies / ${stats.peakBullets} bullets`;
+    }
   }
 
   cleanup() {
+    this.ui.onPreferencesChange = null;
     this.scale.off('resize', this.onResize);
     this.inputController?.destroy();
     this.characterAbility?.destroy();

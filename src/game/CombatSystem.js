@@ -1,5 +1,6 @@
 import { clamp } from './simulation.js?build=20260825r';
 import { enemyKnockbackRatio } from './EnemyKnockback.js';
+import { hasVolleyCapacity } from './VolleyCapacity.js';
 import { CombatEffects } from './CombatEffects.js?build=20260828e';
 import { handleSpecialKill } from './KillProgression.js?build=20260825r';
 import { resolveProjectileLaunchHits, resolveProjectileTravelHits } from './ProjectileLaunchCollision.js?build=20260827e';
@@ -66,12 +67,22 @@ export class CombatSystem {
       state.mods.projectilesAdd || 0,
       state.flags.fusillade,
     );
+    // Reserve the entire primary volley before spending ammo or triggering
+    // shot-based upgrades. All devices use the same simulation capacity.
+    const reserved = count + (state.flags.backShot ? 1 : 0) + (state.flags.fanFire && state.ammo === 1 ? 10 : 0);
+    if (!hasVolleyCapacity(this.scene.bullets, reserved)) {
+      this.scene.deferredVolleys = (this.scene.deferredVolleys || 0) + 1;
+      this.nextShotAt = this.scene.time.now + 50;
+      return;
+    }
+    this.reservedSlots = reserved;
     const spreadMultiplier = 1 + (state.mods.spreadMul || 0);
     const spread = Math.max(0, weapon.spread * spreadMultiplier + (state.mods.spreadAdd || 0));
     const freshBoost = state.elapsed < state.freshUntil ? 1.3 : 1;
     const chargeBoost = 1 + (weapon.chargeDamageMax || 0) * state.weaponCharge;
     const dragonBoost = state.flags.dragonBond ? (state.dragonDamage || 0) * .1 : 0;
     const shotSpec = {
+      reserved: true,
       damage: weapon.damage * state.multiplierStats.damage * freshBoost * chargeBoost + dragonBoost,
       speed: weapon.projectileSpeed * state.multiplierStats.projectileSpeed,
       life: weapon.projectileLife,
@@ -118,6 +129,7 @@ export class CombatSystem {
     const consumedAmmo = shouldConsumeAmmo({ free: options.free, siege: state.flags.siege, moving });
     state.ammo -= consumedAmmo ? 1 : 0;
     if (consumedAmmo && state.ammo === 0 && state.flags.fanFire) this.fanFire(shotSpec);
+    this.reservedSlots = 0;
     this.nextShotAt = this.scene.time.now + state.fireDelayMs;
     this.scene.onShot(baseAngle, { shotAngles });
     if (state.flags.electroCadence && state.shots % state.flags.electroCadence === 0) {
@@ -132,6 +144,8 @@ export class CombatSystem {
   }
 
   spawnBullet(x, y, angle, spec = {}) {
+    if (spec.reserved) this.reservedSlots = Math.max(0, (this.reservedSlots || 0) - 1);
+    else if (!hasVolleyCapacity(this.scene.bullets, (this.reservedSlots || 0) + 1)) return null;
     const bullet = this.scene.bullets.create(x, y, spec.texture || 'bullet');
     if (!bullet) return null;
     const speed = spec.speed || 620;
@@ -295,6 +309,7 @@ export class CombatSystem {
 
   damageEnemy(enemy, amount, source = {}) {
     if (!enemy?.active) return;
+    this.scene.readability?.hit(enemy, Math.min(enemy.hp, amount));
     enemy.hp -= amount;
     if (enemy.hp <= 0) this.killEnemy(enemy, source);
   }

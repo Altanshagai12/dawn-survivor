@@ -205,12 +205,21 @@ export class EnemySystem {
   }
 
   showChargeTell(enemy, nx, ny) {
-    const length = 620;
+    const length = this.scene.state.hero.speed * TEN_MINUTES_BALANCE.enemy.shub.chargeRatio
+      * TEN_MINUTES_BALANCE.enemy.shub.chargeMs / 1000;
+    const width = (enemy.enemyDef.radius || 55) * 2;
+    const duration = TEN_MINUTES_BALANCE.enemy.shub.telegraphMs;
+    enemy.chargeTell?.forEach((node) => node.destroy());
     const tell = this.scene.add.rectangle(enemy.x + nx * length / 2, enemy.y + ny * length / 2,
-      length, 28, 0xb66cff, .18).setDepth(18).setRotation(Math.atan2(ny, nx))
-      .setStrokeStyle(2, 0xd9a6ff, .8);
-    this.scene.tweens.add({ targets: tell, alpha: .6, yoyo: true, repeat: 3,
-      duration: TEN_MINUTES_BALANCE.enemy.shub.telegraphMs / 8, onComplete: () => tell.destroy() });
+      length, width, 0xff633f, .14).setDepth(38).setRotation(Math.atan2(ny, nx))
+      .setStrokeStyle(2, 0xffb568, .9);
+    const progress = this.scene.add.rectangle(enemy.x, enemy.y, length, 4, 0xffd99c, .9)
+      .setOrigin(0, .5).setScale(0, 1).setDepth(39).setRotation(Math.atan2(ny, nx));
+    enemy.chargeTell = [tell, progress];
+    this.scene.tweens.add({ targets: progress, scaleX: 1, duration, onComplete: () => {
+      tell.destroy(); progress.destroy(); enemy.chargeTell = null;
+    } });
+    this.scene.tweens.add({ targets: tell, alpha: .42, duration, ease: 'Quad.In' });
   }
 
   fireProjectile(x, y, nx, ny) {
@@ -258,7 +267,7 @@ export class EnemySystem {
     this.updatePlayerInvulnerability(now);
     this.scene.player.setTint(result.blocked ? 0x65e6ff : 0xffffff).setTintMode(Phaser.TintModes.FILL);
     this.scene.time.delayedCall(110, () => restorePlayerTint(this.scene));
-    this.scene.cameras.main.shake(150, result.blocked ? .003 : .008);
+    if (this.scene.ui.preferences?.shake !== false) this.scene.cameras.main.shake(150, result.blocked ? .003 : .008);
     if (result.dead) this.scene.endRun(false);
     return true;
   }

@@ -41,6 +41,7 @@ export class PremiumVfxDirector {
   }
 
   obtain() {
+    if (this.active.filter((entry) => entry.active).length >= this.cap) return null;
     const cached = this.pool.find((entry) => !entry.active);
     if (cached) return cached;
     if (this.pool.length >= this.cap) return null;

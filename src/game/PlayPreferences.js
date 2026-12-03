@@ -1,0 +1,46 @@
+const KEY = 'dawn-play-preferences-v1';
+export function normalizePreferences(value = {}) {
+  return {
+    effects: ['auto', 'full', 'reduced'].includes(value.effects) ? value.effects : 'auto',
+    shake: value.shake !== false,
+    damageNumbers: value.damageNumbers !== false,
+    sound: value.sound !== false,
+    diagnostics: value.diagnostics === true,
+  };
+}
+export function loadPreferences(storage = globalThis.localStorage) {
+  try { return normalizePreferences(JSON.parse(storage.getItem(KEY)) || {}); }
+  catch { return normalizePreferences(); }
+}
+export function savePreferences(value, storage = globalThis.localStorage) {
+  try { storage.setItem(KEY, JSON.stringify(normalizePreferences(value))); } catch { /* private browsing */ }
+}
+export function visualBudget(base, reduced) {
+  return {
+    ...base,
+    vfxCap: reduced ? Math.ceil(base.vfxCap * .5) : base.vfxCap,
+    premiumVfxCap: reduced ? Math.ceil(base.premiumVfxCap * .5) : base.premiumVfxCap,
+    dustInterval: reduced ? .32 : base.dustInterval,
+  };
+}
+
+export class FrameMonitor {
+  constructor() { this.samples = []; this.frames = 0; this.slow = 0; this.elapsed = 0; this.peakBullets = 0; this.peakEnemies = 0; }
+  add(ms, bullets = 0, enemies = 0) {
+    if (!Number.isFinite(ms) || ms <= 0 || ms > 1000) return;
+    this.samples.push(ms);
+    if (this.samples.length > 180) this.samples.shift();
+    this.frames++; this.elapsed += ms;
+    if (ms > 34) this.slow++;
+    this.peakBullets = Math.max(this.peakBullets, bullets);
+    this.peakEnemies = Math.max(this.peakEnemies, enemies);
+  }
+  snapshot() {
+    const sorted = [...this.samples].sort((a, b) => a - b);
+    const total = this.samples.reduce((a, b) => a + b, 0);
+    return { fps: total ? Math.round(this.samples.length * 1000 / total) : 0,
+      p95: Math.round(sorted[Math.max(0, Math.ceil(sorted.length * .95) - 1)] || 0),
+      slowPercent: this.frames ? Math.round(this.slow / this.frames * 100) : 0,
+      peakBullets: this.peakBullets, peakEnemies: this.peakEnemies };
+  }
+}

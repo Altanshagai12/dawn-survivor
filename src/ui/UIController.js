@@ -1,4 +1,5 @@
 import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20260903d';
+import { PlaySettings } from './PlaySettings.js';
 import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20260903f';
 import {
   damageSourceLabel, formatSurvivalTime, formatSurvivalRecord, savedOrDefault,
@@ -58,6 +59,7 @@ export class UIController {
     this.onResume = null;
     this.onQuit = null;
     this.cacheElements();
+    this.settings = new PlaySettings(this);
     this.loadout = new WeaponLoadoutController({ ui: this, platform, commerce });
     this.bindButtons();
     this.renderLoadout();
@@ -105,6 +107,8 @@ export class UIController {
   }
 
   hideAll() {
+    this.resultToken = null;
+    document.getElementById('performance-display')?.classList.add('hidden');
     this.loadout.shop?.close();
     ['boot','menu','hud','choice-modal','pause-modal','result-modal','touch-controls']
       .forEach((id) => this.el[id].classList.add('hidden'));
@@ -230,8 +234,9 @@ export class UIController {
   showResult(result, friends = []) {
     this.hideAll();
     this.el['result-modal'].classList.remove('hidden');
-    this.el['result-kicker'].textContent = result.won ? 'DAWN REACHED' : 'THE NIGHT CLAIMED YOU';
-    this.el['result-title'].textContent = result.won ? 'You survived.' : 'Rise again.';
+    const mn = this.i18n.lang === 'mn';
+    this.el['result-kicker'].textContent = result.won ? (mn ? 'ҮҮР ЦАЙЛАА' : 'DAWN REACHED') : (mn ? 'ШӨНИЙН ТӨГСГӨЛ' : 'THE NIGHT CLAIMED YOU');
+    this.el['result-title'].textContent = result.won ? (mn ? 'Чи амьд үлдлээ.' : 'You survived.') : (mn ? 'Дахин хүчээ сорьё.' : 'Rise again.');
     this.el['result-score'].textContent = formatSurvivalRecord(result.survivalMs, result.level, this.i18n.lang);
     this.el['result-kills'].textContent = result.kills.toLocaleString();
     this.el['result-level'].textContent = result.level;
@@ -239,6 +244,24 @@ export class UIController {
     this.el['result-cause'].textContent = !result.won && result.damageSource
       ? `${causePrefix} · ${damageSourceLabel(result.damageSource, this.i18n.lang)}` : '';
     this.el['result-cause'].classList.toggle('hidden', !this.el['result-cause'].textContent);
+    this.renderFriends(friends);
+  }
+
+  setResultSync(status, retry) {
+    const mn = this.i18n.lang === 'mn';
+    const copy = mn ? { saving: 'Рекордыг хадгалж байна…', saved: 'Рекорд хадгалагдлаа', retry: 'Рекорд хадгалагдсангүй' }
+      : { saving: 'Saving record…', saved: 'Record saved', retry: 'Record not saved' };
+    const label = document.getElementById('result-sync-status');
+    if (label) label.textContent = copy[status] || '';
+    const button = document.getElementById('result-sync-retry');
+    if (button) {
+      button.textContent = mn ? 'Дахин оролдох' : 'Retry';
+      button.classList.toggle('hidden', status !== 'retry');
+      button.onclick = retry;
+    }
+  }
+
+  renderFriends(friends = []) {
     this.el['friends-board'].replaceChildren(...survivalLeaderboardEntries(friends).map(({ entry, durationMs }) => {
       const row = document.createElement('div');
       row.className = 'friend-row';
