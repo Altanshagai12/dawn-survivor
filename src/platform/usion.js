@@ -23,6 +23,7 @@ function localAdapter() {
     async hasCredits() { return false; },
     getAuthToken() { return null; },
     async requestPayment() { throw new Error('Usion wallet is unavailable outside the host'); },
+    async shareToFeed() { throw new Error('share-unavailable'); },
     releaseBack() {},
   };
 }
@@ -60,6 +61,10 @@ export async function initPlatform() {
     },
     async requestPayment(amount, reason, options) {
       return window.Usion.wallet.requestPayment(amount, reason, options);
+    },
+    async shareToFeed(data) {
+      if (!this.embedded || !window.Usion.shareToFeed) throw new Error('share-unavailable');
+      return window.Usion.shareToFeed('text', data);
     },
     releaseBack() { window.Usion.releaseBackButton?.(); },
   };

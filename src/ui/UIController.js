@@ -1,5 +1,6 @@
 import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20260903d';
 import { PlaySettings } from './PlaySettings.js';
+import { ResultActions } from './ResultActions.js';
 import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20260903f';
 import {
   damageSourceLabel, formatSurvivalTime, formatSurvivalRecord, savedOrDefault,
@@ -59,6 +60,7 @@ export class UIController {
     this.onResume = null;
     this.onQuit = null;
     this.cacheElements();
+    this.resultActions = new ResultActions(this);
     this.settings = new PlaySettings(this);
     this.loadout = new WeaponLoadoutController({ ui: this, platform, commerce });
     this.bindButtons();
@@ -107,6 +109,7 @@ export class UIController {
   }
 
   hideAll() {
+    this.resultActions?.clear();
     this.resultToken = null;
     document.getElementById('performance-display')?.classList.add('hidden');
     this.loadout.shop?.close();

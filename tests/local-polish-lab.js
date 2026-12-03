@@ -1,10 +1,35 @@
 import { NORMAL_UPGRADES } from '../src/data/upgrades.js';
 import { BOSSES } from '../src/data/enemies.js';
+import { reviveFixture } from './helpers/revive-fixture.js';
 
 export function installLocalLab(game, ui, profile) {
   if (!['localhost', '127.0.0.1'].includes(location.hostname)) throw new Error('Local only');
   // Laboratory runs never touch platform records or the user's run totals.
   const platform = { saveProfile: async () => true, submitScore: async () => ({ success: true }), friends: async () => [] };
+  const confirmDemo = (title, detail) => new Promise((resolve) => {
+    const dialog = document.createElement('dialog');
+    dialog.style.cssText = 'width:min(420px,90%);background:#171323;color:#fff;border:1px solid #65e6ff;border-radius:18px;padding:24px';
+    const h = document.createElement('h2'); h.textContent = title;
+    const p = document.createElement('p'); p.textContent = detail;
+    const note = document.createElement('p'); note.textContent = 'LOCAL DEMO · Бодит төлбөр, нийтлэл үүсэхгүй.';
+    note.style.cssText = 'color:#65e6ff;font-size:12px';
+    const yes = document.createElement('button'); yes.textContent = 'DEMO батлах'; yes.className = 'primary';
+    const no = document.createElement('button'); no.textContent = 'Цуцлах'; no.className = 'secondary';
+    const done = (ok) => { dialog.close(); dialog.remove(); resolve(ok); };
+    yes.onclick = () => done(true); no.onclick = () => done(false);
+    dialog.oncancel = (event) => { event.preventDefault(); done(false); };
+    dialog.append(h, p, note, yes, no); document.getElementById('app').append(dialog); dialog.showModal();
+  });
+  const demo = reviveFixture(async (amount) => {
+    const approved = await confirmDemo('Хэтэвч · 500₮', `${amount}₮ → 1 амь. Одоогийн level, upgrade, хугацаагаа хадгалж үргэлжлүүлнэ.`);
+    if (!approved) throw Object.assign(new Error('CANCELLED'), { code: 'CANCELLED' });
+    return { success: true };
+  });
+  game.registry.set('reviveCommerce', demo.commerce);
+  platform.shareToFeed = async (data) => {
+    if (!await confirmDemo('Feed-д хуваалцах · DEMO', data.text)) throw Object.assign(new Error('CANCELLED'), { code: 'CANCELLED' });
+    return { success: true };
+  };
   game.registry.set('platform', platform);
   game.registry.set('profile', structuredClone(profile));
   const bar = document.createElement('nav');
@@ -44,6 +69,14 @@ export function installLocalLab(game, ui, profile) {
     await scene.endRun(false);
     message.textContent = 'TEST: хадгалалт амжилтгүй. Дахин тоглох эсвэл сүлжээ сэргээх.';
   });
+  button('Lose · demo 500₮', async (scene) => {
+    scene.state.hp = 0;
+    await scene.endRun(false);
+    bar.style.display = 'none';
+  });
+  new MutationObserver(() => {
+    if (document.getElementById('result-modal').classList.contains('hidden')) bar.style.display = 'flex';
+  }).observe(document.getElementById('result-modal'), { attributes: true, attributeFilter: ['class'] });
   const online = document.createElement('button'); online.textContent = 'Restore network';
   online.onclick = () => { platform.submitScore = async () => ({ success: true }); message.textContent = 'TEST: сүлжээ сэргэлээ. Рекордын Retry товчийг дар.'; };
   bar.append(online, message);

@@ -104,8 +104,14 @@
           <div id="friends-board" class="friends-board"></div>
           <div class="result-sync"><span id="result-sync-status" role="status"></span><button id="result-sync-retry" type="button" class="secondary hidden">Retry</button></div>
           <p id="result-performance" class="settings-note hidden"></p>
-          <button id="again-button" class="primary" data-i18n="again">PLAY AGAIN</button>
-          <button id="menu-button" class="secondary" data-i18n="loadout">CHANGE LOADOUT</button>
+          <div class="result-action-grid">
+            <button id="revive-button" class="primary hidden" type="button"></button>
+            <p id="revive-note" class="settings-note hidden"></p>
+            <button id="share-result-button" class="secondary hidden" type="button"></button>
+            <button id="again-button" class="primary" data-i18n="again">PLAY AGAIN</button>
+            <button id="menu-button" class="secondary" data-i18n="loadout">CHANGE LOADOUT</button>
+          </div>
+          <p id="result-action-status" class="settings-note" role="status" aria-live="polite"></p>
         </div>
       </section>
 

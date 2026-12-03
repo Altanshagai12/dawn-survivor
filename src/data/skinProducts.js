@@ -4,6 +4,7 @@ import { WEAPONS } from './weapons.js?build=20260827b';
 export const SKIN_PRICE_MNT = 500;
 export const SKIN_BUNDLE_PRICE_MNT = 1000;
 export const SKIN_STORE_VERSION = 'weapon-skins-20260903-v1';
+export const CONTINUE_STORE_VERSION = 'weapon-store-20261203-v2';
 export const SKIN_WEAPON_IDS = Object.freeze(['revolver', 'shotgun', 'crossbow', 'flame']);
 
 export function weaponSkinGrant(weaponId, skinId) {
@@ -42,12 +43,13 @@ export const SKIN_STORE_CATALOG = Object.freeze({
 });
 
 export function matchesSkinCatalog(catalog) {
-  if (catalog?.version !== SKIN_STORE_VERSION || !Array.isArray(catalog.products)) return false;
-  if (catalog.products.length !== SKIN_STORE_CATALOG.products.length) return false;
+  if (![SKIN_STORE_VERSION, CONTINUE_STORE_VERSION].includes(catalog?.version) || !Array.isArray(catalog.products)) return false;
+  const expectedLength = SKIN_STORE_CATALOG.products.length + (catalog.version === CONTINUE_STORE_VERSION ? 1 : 0);
+  if (catalog.products.length !== expectedLength) return false;
   const products = new Map(catalog.products.map((product) => [product.id, product]));
   return SKIN_STORE_CATALOG.products.every((expected) => {
     const actual = products.get(expected.id);
-    return actual?.amount === expected.amount && Array.isArray(actual.grants)
+    return actual?.amount === expected.amount && (!actual.kind || actual.kind === 'durable') && Array.isArray(actual.grants)
       && actual.grants.length === expected.grants.length
       && expected.grants.every((grant) => actual.grants.includes(grant));
   });

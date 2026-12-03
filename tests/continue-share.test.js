@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { reviveFixture } from './helpers/revive-fixture.js';
+import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js';
+import { resultShareData } from '../src/platform/ResultShare.js';
+import { ReviveCommerce, REVIVE_PRODUCT } from '../src/commerce/ReviveCommerce.js';
+import { matchesSkinCatalog, SKIN_STORE_CATALOG, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js';
+const run = '74163381-736b-4aaf-9c28-f2e0e6dc634b';
+
+test('simultaneous continuation taps and repeat responses debit exactly 500 and consume one life', async () => {
+  const f = reviveFixture();
+  await Promise.all(Array.from({ length: 10 }, () => f.commerce.continueRun(run)));
+  await f.commerce.continueRun(run);
+  assert.equal(f.state.charged, 500); assert.equal(f.state.orders.length, 1);
+  assert.equal(f.state.balance, 0); assert.equal(f.state.consumed.size, 1);
+});
+test('cancel, forged SDK success and server outage do not grant life', async () => {
+  const cancelled = reviveFixture(async () => { throw Object.assign(new Error('cancel'), { code: 'CANCELLED' }); });
+  await assert.rejects(cancelled.commerce.continueRun(run), { code: 'payment-cancelled' });
+  assert.equal(cancelled.state.charged, 0); assert.equal(cancelled.state.consumed.size, 0);
+  const offline = reviveFixture(); offline.state.failComplete = true;
+  await assert.rejects(offline.commerce.continueRun(run));
+  assert.equal(offline.state.consumed.size, 0);
+  offline.state.failComplete = false;
+  await offline.commerce.continueRun(run); assert.equal(offline.state.charged, 500);
+  const forged = reviveFixture(); forged.platform.requestPayment = async () => ({ success: true });
+  await assert.rejects(forged.commerce.continueRun(run), { code: 'PAYMENT_NOT_FOUND' });
+  assert.equal(forged.state.consumed.size, 0);
+});
+test('lost wallet callback or consume response recovers without charging again', async () => {
+  const f = reviveFixture(async () => ({ success: true, loseReply: true }));
+  f.state.loseConsumeReply = true;
+  await assert.rejects(f.commerce.continueRun(run));
+  await f.commerce.continueRun(run);
+  assert.equal(f.state.charged, 500); assert.equal(f.state.consumed.size, 1);
+});
+test('a banked paid life survives a client restart and never opens the wallet', async () => {
+  const f = reviveFixture(async () => { throw new Error('must not pay'); });
+  f.state.balance = 1;
+  const client = new ReviveCommerce({ platform: f.platform, request: f.request });
+  await client.continueRun(run);
+  assert.equal(f.state.charged, 0); assert.equal(f.state.balance, 0);
+});
+test('a changed price, durable product, or wrong grant cannot request payment', () => {
+  const f = reviveFixture();
+  for (const change of [{ amount: 501 }, { kind: 'durable' }, { grants: ['other'] }]) {
+    assert.throws(() => f.commerce.validate({ ...REVIVE_PRODUCT, ...change }));
+  }
+});
+test('continuation records one run and only new kills; the later win counts once', () => {
+  const profile = { runs: 10, wins: 3, totalKills: 1000 }, ledger = {};
+  accountRunResult(profile, { won: false, kills: 25 }, ledger);
+  accountRunResult(profile, { won: true, kills: 40 }, ledger);
+  accountRunResult(profile, { won: true, kills: 40 }, ledger);
+  assert.deepEqual(profile, { runs: 11, wins: 4, totalKills: 1040 });
+});
+test('wallet waiting preserves enemy windups, burns and weapon cooldowns without changing elapsed time', () => {
+  const enemy = { nextAttack: 1300, chargeUntil: 0, telegraphUntil: 1400, status: { burnUntil: 2000 } };
+  const scene = { state: { elapsed: 95 }, combat: { nextShotAt: 1500 }, enemies: { getChildren: () => [enemy] } };
+  rebaseRunDeadlines(scene, 90000);
+  assert.equal(enemy.nextAttack, 91300); assert.equal(enemy.telegraphUntil, 91400);
+  assert.equal(enemy.chargeUntil, 0); assert.equal(enemy.status.burnUntil, 92000);
+  assert.equal(scene.combat.nextShotAt, 91500); assert.equal(scene.state.elapsed, 95);
+});
+test('feed payload contains actual survival and level with a stable retry id and safe launch path', () => {
+  const payload = resultShareData({ survivalMs: 600000, level: 32, kills: 1080 }, 'mn', run);
+  assert.match(payload.text, /10:00/); assert.match(payload.text, /32/); assert.match(payload.text, /1080/);
+  assert.equal(payload.requestId, run); assert.equal(payload.path, '/');
+  assert.ok(payload.text.length < 1000); assert.ok(payload.card.subtitle.length < 60);
+});
+
+test('adding the life preserves all existing single and bundle skin products', () => {
+  assert.equal(matchesSkinCatalog(SKIN_STORE_CATALOG), true);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [...SKIN_STORE_CATALOG.products, REVIVE_PRODUCT] }), true);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [REVIVE_PRODUCT] }), false);
+});
+
+test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {
+  globalThis.Phaser = { Scene: class {} };
+  const { GameScene } = await import('../src/game/GameScene.js');
+  let resumed = 0, hud = 0;
+  const player = { setVelocity() { return this; }, setAlpha() { return this; }, clearTint() { return this; } };
+  const scene = {
+    ended: true, revivesUsed: 0, state: { hp: -1, elapsed: 349, level: 23, owned: new Set(['bigShot']) },
+    enemySystem: {}, time: { now: 1000, paused: true }, inputController: { reset() {} },
+    player, barrier: { active: false }, repelEnemies() {}, enemyBullets: { clear() {} },
+    ui: { showGame() {}, updateHud() { hud++; }, toast() {}, i18n: { lang: 'mn' } },
+    physics: { resume() {} }, scene: { resume() { resumed++; } },
+  };
+  try {
+    assert.equal(GameScene.prototype.reviveRun.call(scene), true);
+    assert.equal(scene.state.hp, 1); assert.equal(scene.state.elapsed, 349);
+    assert.equal(scene.state.level, 23); assert.ok(scene.state.owned.has('bigShot'));
+    assert.equal(scene.ended, false); assert.equal(scene.time.paused, false);
+    assert.equal(resumed, 1); assert.equal(hud, 1);
+    scene.ended = true; scene.state.hp = 0;
+    assert.equal(GameScene.prototype.reviveRun.call(scene), false);
+    assert.equal(resumed, 1);
+  } finally { delete globalThis.Phaser; }
+});

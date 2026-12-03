@@ -34,7 +34,7 @@ the result screen Retry button. Normal play has none of these overrides.
 
 ## Validation
 
-`npm run check`: 280 passing tests, including parity, saturation/reservation,
+`npm run check`: 290 passing tests, including parity, saturation/reservation,
 network timeout/retry, and immediate result/stale replay response regressions.
 Browser checks: 1280x720 and 844x390, settings, boss, all-upgrade short run,
 offline result, retry, and replay. These are desktop browser observations,
@@ -43,3 +43,40 @@ not physical iOS/Android performance measurements.
 This is the first foundation/presentation release of the research roadmap.
 Daily challenges, new upgrade synergies, and a skin firing range are not part
 of this preview. No production deploy or remote push was performed.
+
+## Result sharing and paid continuation (local preview)
+
+- Results have a **Share to feed** action using `Usion.shareToFeed('text', data)`.
+  The host opens its confirmation sheet. The card includes actual survival time,
+  level and kills, a safe `/` launch path, and one stable request UUID for retries.
+- One continuation per run: **500₮ → 1 HP**, preserving elapsed time, upgrades,
+  enemies and boss state. Cooldowns are shifted past time spent in the defeat /
+  wallet screen. Three seconds of invulnerability allows safe re-entry.
+- Continued runs use the ordinary survival/level leaderboard. Profile run/kills
+  counters count a continued game only once; quit and victory do not offer revive.
+- The server freezes the catalog price in an order, verifies the actual wallet
+  debit, settles via the existing wallet flow, and banks one consumable credit.
+  A transaction consumes one credit per user/service/grant/run UUID. Lost replies
+  reuse the same order / consume receipt. An unconsumed paid credit remains on the
+  account if the game closes. The running world's state is not saved across reloads.
+- `?lang=mn&lab=1` → start → **Lose · demo 500₮** → try share / revive. All lab
+  dialogs are marked LOCAL DEMO; no real money, posts, or leaderboard writes.
+  Normal standalone localhost play cannot invoke a real host wallet/feed.
+- Observed in an 844×390 desktop browser: cancellation, successful continuation,
+  progressing clock, second death without another revive, share preview and replay.
+  This is not physical iOS or production host verification.
+
+### Required before a future production release
+
+1. Ship the platform's consumable commerce support from `backend/api/commerce.py`,
+   `backend/schemas/commerce.py`, `backend/services/commerce_{store,orders,completion,consumption}.py`.
+   Startup's existing `ensure_commerce_indexes` also creates the consumption store.
+   Backend regression suite: **94 passed**, using the isolated in-memory store.
+2. Owner-register the complete output of `node scripts/print-store-catalog.mjs`
+   via `PUT /commerce/{service_id}/catalog` (version `weapon-store-20261203-v2`).
+   Do not register only the new life product or overwrite the skin catalog.
+3. Deploy the game, verify real Usions mobile/web confirmation sheets and a
+   separately authorized payment. No real feed post or payment was made here.
+
+The platform files remain local working-tree changes; the game lives in this
+isolated local checkout. Neither repository has been pushed for this feature.

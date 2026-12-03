@@ -1,4 +1,5 @@
 import { HEROES } from './data/heroes.js?build=20260828i';
+import { ReviveCommerce } from './commerce/ReviveCommerce.js';
 import { SkinCommerce } from './commerce/SkinCommerce.js?build=20260903f';
 import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20260903d';
 import { WEAPONS } from './data/weapons.js?build=20260827b';
@@ -20,6 +21,7 @@ async function boot() {
   const stored = await platform.loadProfile();
   const profile = normalizeWeaponSkinProfile({ ...defaultProfile(), ...(stored || {}) });
   const commerce = new SkinCommerce({ platform, profile });
+  const reviveCommerce = new ReviveCommerce({ platform, request: (...args) => commerce.request(...args) });
   const i18n = createI18n(platform.config.language);
   const ui = new UIController({ heroes: HEROES, weapons: WEAPONS, i18n, profile, platform, commerce });
   // A store outage must not delay or freeze the free game.
@@ -54,6 +56,7 @@ async function boot() {
   addEventListener('orientationchange', resizeGame, { passive: true });
 
   game.registry.set('platform', platform);
+  game.registry.set('reviveCommerce', reviveCommerce);
   game.registry.set('profile', profile);
   game.registry.set('ui', ui);
   game.registry.set('i18n', i18n);

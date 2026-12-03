@@ -2,6 +2,7 @@ import { HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build
 import { FrameMonitor, visualBudget } from './PlayPreferences.js';
 import { CombatReadability } from './CombatReadability.js';
 import { ResultSync } from '../platform/ResultSync.js';
+import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js';
 import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20260828i';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
@@ -9,7 +10,7 @@ import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
 import { WEAPONS } from '../data/weapons.js?build=20260827b';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20260826d';
 import { CombatSystem } from './CombatSystem.js?build=20260910a';
-import { BossBarrierSystem } from './BossBarrierSystem.js?build=20260902b';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20260902b';
 import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20260902b';
 import { EnemySystem } from './EnemySystem.js?build=20260910a';
 import { InputController } from './InputController.js?build=20261001a';
@@ -42,6 +43,10 @@ export class GameScene extends Phaser.Scene {
   init(selection) {
     this.selection = selection;
     this.ended = false;
+    this.runId = crypto.randomUUID();
+    this.revivesUsed = 0;
+    this.runLedger = {};
+    this.resumeFromDefeatAt = null;
     this.choiceQueue = [];
     this.choiceOpen = false;
     this.runScore = 0;
@@ -164,6 +169,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time, deltaMs) {
+    if (this.resumeFromDefeatAt != null) {
+      rebaseRunDeadlines(this, Math.max(0, this.time.now - this.resumeFromDefeatAt));
+      this.resumeFromDefeatAt = null;
+      this.enemySystem.playerInvulnerableStartedAt = this.time.now;
+      this.enemySystem.playerInvulnerableUntil = this.time.now + 3000;
+    }
     if (this.ended || this.choiceOpen) return;
     this.frameMonitor.add(deltaMs, this.bullets.countActive(true), this.enemies.countActive(true));
     this.readability.update(this.time.now);
@@ -209,9 +220,11 @@ export class GameScene extends Phaser.Scene {
     this.combat.update(deltaMs, input);
     this.spawner.update(deltaSeconds);
     this.enemySystem.update(deltaSeconds);
+    if (this.ended) return;
     this.loot.update();
     this.obstacles.update();
     this.barrier.update();
+    if (this.ended) return;
     this.summons.update(deltaSeconds);
     this.upgradeEffects.update(deltaSeconds, input);
     this.background.tilePositionX = this.cameras.main.scrollX;
@@ -344,6 +357,7 @@ export class GameScene extends Phaser.Scene {
     this.ended = true;
     this.inputController.reset();
     this.physics.pause();
+    this.scene?.pause();
     this.enemyBullets.clear(true, true);
     const score = scoreForRun({ kills: this.state.kills, bosses: this.state.bosses, level: this.state.level, elapsed: this.state.elapsed, won }) + this.runScore;
     const survivalMs = survivalRecordMs(this.state.elapsed);
@@ -357,9 +371,7 @@ export class GameScene extends Phaser.Scene {
       elapsed: this.state.elapsed,
       damageSource: won ? null : this.enemySystem.lastDamageSource,
     };
-    this.profile.runs += 1;
-    this.profile.wins += won ? 1 : 0;
-    this.profile.totalKills += this.state.kills;
+    accountRunResult(this.profile, result, this.runLedger ||= {});
     this.profile.best = Math.max(this.profile.best || 0, score);
     this.profile.bestSurvivalMs = Math.max(this.profile.bestSurvivalMs || 0, survivalMs);
     if (survivalMs === 600_000) {
@@ -368,6 +380,11 @@ export class GameScene extends Phaser.Scene {
     // Show the finished run before waiting for the network. Scope callbacks to
     // this result so an old response cannot reopen it during the next run.
     this.ui.showResult(result, []);
+    this.ui.resultActions?.show({
+      result, platform: this.platform, commerce: this.game.registry.get('reviveCommerce'),
+      runId: this.runId, canRevive: !won && this.state.hp <= 0 && this.revivesUsed === 0,
+      onRevive: () => this.reviveRun(),
+    });
     const token = {};
     const ui = this.ui;
     const platform = this.platform;
@@ -377,7 +394,7 @@ export class GameScene extends Phaser.Scene {
       profile: () => platform.saveProfile(structuredClone(profile)),
       score: () => platform.submitScore(survivalMs, {
         metric: 'survival_ms', duration_ms: survivalMs, survivalMs,
-        won, kills: result.kills, level: result.level,
+        won, kills: result.kills, level: result.level, continuations: this.revivesUsed,
       }),
     }, (status) => {
       if (ui.resultToken !== token) return;
@@ -393,6 +410,34 @@ export class GameScene extends Phaser.Scene {
       performance.classList.toggle('hidden', !ui.preferences?.diagnostics);
       performance.textContent = `p95 ${stats.p95} ms · ${stats.slowPercent}% > 34 ms · peak ${stats.peakEnemies} enemies / ${stats.peakBullets} bullets`;
     }
+  }
+
+  reviveRun() {
+    if (!this.ended || this.state.hp > 0 || this.revivesUsed !== 0) return false;
+    this.revivesUsed = 1;
+    this.state.hp = 1;
+    this.state.isInvincible = true;
+    this.enemySystem.playerInvulnerableUntil = Infinity;
+    this.resumeFromDefeatAt = this.time.now;
+    this.inputController.reset();
+    this.player.setVelocity(0, 0).setAlpha(1).clearTint();
+    if (this.barrier.active) {
+      const position = clampPlayerBodyToBounds(this.player, this.barrier.bounds());
+      this.player.body.reset(position.x, position.y);
+      this.barrier.contactLatched = false;
+      this.barrier.bounceUntil = 0;
+      this.barrier.bounceVector = null;
+    }
+    this.repelEnemies();
+    this.enemyBullets.clear(true, true);
+    this.ended = false;
+    this.ui.showGame();
+    this.ui.updateHud(this.state, RUN_SECONDS - this.state.elapsed);
+    this.time.paused = false;
+    this.physics.resume();
+    this.scene.resume();
+    this.ui.toast(this.ui.i18n.lang === 'mn' ? '3 секунд хамгаалалт' : 'Protected for 3 seconds');
+    return true;
   }
 
   cleanup() {

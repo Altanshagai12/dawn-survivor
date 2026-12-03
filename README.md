@@ -106,7 +106,7 @@ Usions commerce API**, not a new Vercel/Railway game service. Deployment order:
 
 1. Deploy the platform commerce/order endpoints, reserved-key wallet binding and
    indexes, including settlement's exact user/amount/service validation.
-2. Generate the game-owned catalog using `node scripts/print-skin-catalog.mjs`.
+2. Generate the game-owned catalog using `node scripts/print-store-catalog.mjs` after deploying the consumable commerce backend. This preserves all skins and adds the 500₮ life; the legacy `print-skin-catalog.mjs` exports only skins.
    It contains 32 individual products and 8 bundles. As this service's owner,
    PUT that JSON to `/commerce/{serviceId}/catalog` using existing service-owner
    authentication. No game catalog data belongs in the platform repository.
