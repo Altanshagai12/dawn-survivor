@@ -3,7 +3,7 @@ import test from 'node:test';
 import { WEAPONS } from '../src/data/weapons.js';
 import {
   MAX_SHOT_AUDIO_SOURCES, PremiumWeaponAudio, weaponSoundProfile,
-} from '../src/game/PremiumWeaponAudio.js';
+} from '../src/game/PremiumWeaponAudio.js?build=20261203b';
 import { weaponEffectProfile, weaponShotAngles } from '../src/game/WeaponPresentation.js';
 
 test('all four weapons have distinct visual and sound identities', () => {

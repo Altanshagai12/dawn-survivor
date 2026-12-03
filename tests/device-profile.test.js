@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cameraCompensatedViewport, gameDeviceProfile, gameRenderResolution } from '../src/game/deviceProfile.js';
+import { cameraCompensatedViewport, gameDeviceProfile, gameRenderResolution } from '../src/game/deviceProfile.js?build=20261203b';
 import { FIRING_MOVE_MULTIPLIER, movementMultiplier } from '../src/game/movement.js';
 import { recoilPose } from '../src/game/PlayerFeedback.js';
 import { runDustOrigin, spawnRunDust } from '../src/game/VisualEffects.js';

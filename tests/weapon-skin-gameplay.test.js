@@ -6,7 +6,7 @@ import { PREMIUM_SKINS, skinProjectileAnchor, skinProjectileRotation } from '../
 import { WEAPONS } from '../src/data/weapons.js';
 import { RunState } from '../src/game/RunState.js';
 import { PLAYER_DISPLAY_HEIGHT, playerHitboxGeometry } from '../src/game/PlayerHitbox.js';
-import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js';
+import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js?build=20261203b';
 import { restorePlayerTint, syncWeaponSkin } from '../src/game/SkinPresentation.js';
 
 globalThis.Phaser = {
@@ -15,7 +15,7 @@ globalThis.Phaser = {
 };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261203b');
 
 function node(x = 0, y = 0, key = '', frame = 0, width = 256, height = 256) {
   return {

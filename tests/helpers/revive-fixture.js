@@ -1,4 +1,4 @@
-import { REVIVE_PRODUCT, ReviveCommerce } from '../../src/commerce/ReviveCommerce.js';
+import { REVIVE_PRODUCT, ReviveCommerce } from '../../src/commerce/ReviveCommerce.js?build=20261203b';
 
 export function reviveFixture(wallet = async () => ({ success: true })) {
   const state = { balance: 0, charged: 0, orders: [], consumed: new Set(), failComplete: false, loseConsumeReply: false };

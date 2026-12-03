@@ -34,7 +34,7 @@ the result screen Retry button. Normal play has none of these overrides.
 
 ## Validation
 
-`npm run check`: 303 passing tests, including parity, saturation/reservation,
+`npm run check`: 304 passing tests, including parity, saturation/reservation,
 network timeout/retry, and immediate result/stale replay response regressions.
 Browser checks: 1280x720 and 844x390, settings, boss, all-upgrade short run,
 offline result, retry, and replay. These are desktop browser observations,
@@ -42,7 +42,7 @@ not physical iOS/Android performance measurements.
 
 This is the first foundation/presentation release of the research roadmap.
 Daily challenges, new upgrade synergies, and a skin firing range are not part
-of this preview. No production deploy or remote push was performed.
+of this release. Production release validation is recorded below.
 
 ## Result sharing and paid continuation (local preview)
 
@@ -67,20 +67,28 @@ of this preview. No production deploy or remote push was performed.
   progressing clock, second death without another revive, share preview and replay.
   This is not physical iOS or production host verification.
 
-### Required before a future production release
+### Production release validation
 
 1. Ship the platform's consumable commerce support from `backend/api/commerce.py`,
    `backend/schemas/commerce.py`, `backend/services/commerce_{store,orders,completion,consumption}.py`.
    Startup's existing `ensure_commerce_indexes` also creates the consumption store.
-   Backend regression suite: **94 passed**, using the isolated in-memory store.
+   Backend regression suite: **124 passed**, using the isolated in-memory store.
+   Platform main commit `2fb39ce64f2e79d8d5e3b1885b83ab80065c180f` deployed
+   successfully; all seven commerce source files match the committed bytes on
+   all four production backend replicas.
 2. Owner-register the complete output of `node scripts/print-store-catalog.mjs`
    via `PUT /commerce/{service_id}/catalog` (version `weapon-store-20261203-v2`).
    Do not register only the new life product or overwrite the skin catalog.
 3. Deploy the game, verify real Usions mobile/web confirmation sheets and a
    separately authorized payment. No real feed post or payment was made here.
 
-The platform files remain local working-tree changes; the game lives in this
-isolated local checkout. Neither repository has been pushed for this feature.
+Catalog registration requires this game's owner authentication. Games-only
+agent tokens cannot access the commerce catalog. The continue action stays
+hidden until an authenticated account has a banked life or the exact live
+500-tugrik consumable catalog product is available. Managed orders bank the
+life atomically with payment even when the completion callback is lost.
+Phone-size browser QA confirmed a playable 4.98-second MP4, cancelled share,
+simulated paid continuation, a running clock, and no second revive offer.
 
 ## Last-five-second gameplay video
 

@@ -5,8 +5,8 @@ import {
   TREE_CONTACT_EXIT_GRACE_MS, TREE_IDLE_FRAME, TREE_MIN_SPACING,
   TREE_PLAYER_SPAWN_CLEARANCE, TREE_SAFE_START_RADIUS,
   WorldObstacleSystem, chunkTreePoints,
-} from '../src/game/WorldObstacleSystem.js';
-import { DAMAGE_SOURCE } from '../src/game/EnemySystem.js';
+} from '../src/game/WorldObstacleSystem.js?build=20261203b';
+import { DAMAGE_SOURCE } from '../src/game/EnemySystem.js?build=20261203b';
 
 test('tree placement is deterministic, sparse, safe, and separated', () => {
   assert.deepEqual(chunkTreePoints(4, -3), chunkTreePoints(4, -3));

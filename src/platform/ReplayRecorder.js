@@ -1,5 +1,5 @@
-import { ReplayBuffer, REPLAY_FPS } from './ReplayBuffer.js';
-import { encodeReplay, replayMime } from './ReplayEncoder.js';
+import { ReplayBuffer, REPLAY_FPS } from './ReplayBuffer.js?build=20261203b';
+import { encodeReplay, replayMime } from './ReplayEncoder.js?build=20261203b';
 
 export class ReplayRecorder {
   constructor(scene) {
@@ -50,7 +50,7 @@ export class ReplayRecorder {
     if (this.audioAttempted || !audio?.context?.audioWorklet || !audio.compressor) return;
     this.audioAttempted = true;
     const context = audio.context;
-    void context.audioWorklet.addModule(new URL('./replay-audio-worklet.js', import.meta.url)).then(() => {
+    void context.audioWorklet.addModule(new URL('./replay-audio-worklet.js?build=20261203b', import.meta.url)).then(() => {
       if (this.destroyed) return;
       this.audioNode = new AudioWorkletNode(context, 'dawn-replay-audio');
       this.audioMute = context.createGain(); this.audioMute.gain.value = 0;

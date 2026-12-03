@@ -1,6 +1,6 @@
 import { clamp } from './simulation.js?build=20260825r';
 import { enemyKnockbackRatio } from './EnemyKnockback.js';
-import { hasVolleyCapacity } from './VolleyCapacity.js';
+import { hasVolleyCapacity } from './VolleyCapacity.js?build=20261203b';
 import { CombatEffects } from './CombatEffects.js?build=20260828e';
 import { handleSpecialKill } from './KillProgression.js?build=20260825r';
 import { resolveProjectileLaunchHits, resolveProjectileTravelHits } from './ProjectileLaunchCollision.js?build=20260827e';

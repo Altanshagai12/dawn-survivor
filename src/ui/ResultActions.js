@@ -1,5 +1,5 @@
-import { resultShareData } from '../platform/ResultShare.js';
-import { shareReplay } from '../platform/FeedReplayShare.js';
+import { resultShareData } from '../platform/ResultShare.js?build=20261203b';
+import { shareReplay } from '../platform/FeedReplayShare.js?build=20261203b';
 
 export class ResultActions {
   constructor(ui) {
@@ -33,8 +33,15 @@ export class ResultActions {
     const reviveLabel = mn ? '1 амь аваад үргэлжлүүлэх · 500₮' : 'Continue with 1 life · 500₮';
     this.revive.textContent = reviveLabel;
     this.note.textContent = mn ? 'Нэг тоглолтод 1 удаа · Авсан амь байвал шууд ашиглана' : 'Once per run · Uses a saved life first';
-    this.revive.classList.toggle('hidden', !canRevive);
-    this.note.classList.toggle('hidden', !canRevive);
+    // Do not advertise an unusable paid action outside the host, for guests,
+    // or while this service's owner has not enabled the life in its catalog.
+    this.revive.classList.add('hidden');
+    this.note.classList.add('hidden');
+    if (canRevive) void commerce?.available?.().then((available) => {
+      if (this.session !== session || !available) return;
+      this.revive.classList.remove('hidden');
+      this.note.classList.remove('hidden');
+    });
     this.share.classList.remove('hidden');
     this.share.textContent = mn ? 'Сүүлийн 5 сек-ийг хуваалцах' : 'Share last 5 seconds';
     this.share.onclick = async () => {

@@ -1,4 +1,4 @@
-import { loadPreferences, savePreferences } from '../game/PlayPreferences.js';
+import { loadPreferences, savePreferences } from '../game/PlayPreferences.js?build=20261203b';
 
 export class PlaySettings {
   constructor(ui) {

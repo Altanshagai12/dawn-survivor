@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LootSystem } from '../src/game/LootSystem.js';
-import { gameDeviceProfile } from '../src/game/deviceProfile.js';
+import { gameDeviceProfile } from '../src/game/deviceProfile.js?build=20261203b';
 
 function fixture(cap) {
   const children = [];

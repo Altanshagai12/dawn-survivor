@@ -1,17 +1,17 @@
 import { HEROES } from './data/heroes.js?build=20260828i';
-import { ReviveCommerce } from './commerce/ReviveCommerce.js';
-import { SkinCommerce } from './commerce/SkinCommerce.js?build=20260903f';
-import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20260903d';
+import { ReviveCommerce } from './commerce/ReviveCommerce.js?build=20261203b';
+import { SkinCommerce } from './commerce/SkinCommerce.js?build=20261203b';
+import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20261203b';
 import { WEAPONS } from './data/weapons.js?build=20260827b';
 import { BootScene } from './game/BootScene.js?build=20260901g';
-import { GameScene } from './game/GameScene.js?build=20261001a';
-import { gameRenderResolution } from './game/deviceProfile.js?build=20260901f';
+import { GameScene } from './game/GameScene.js?build=20261203b';
+import { gameRenderResolution } from './game/deviceProfile.js?build=20261203b';
 import { installVisibleResume } from './game/runtimeLifecycle.js?build=20260825r';
 import { singleFlight, startFreshRun } from './game/runLifecycle.js?build=20260901i';
-import { defaultProfile, initPlatform } from './platform/usion.js?build=20260903e';
+import { defaultProfile, initPlatform } from './platform/usion.js?build=20261203b';
 import { createI18n } from './ui/i18n.js?build=20260826l';
 import { installInteractionGuards } from './ui/interactionGuards.js?build=20260826h';
-import { UIController } from './ui/UIController.js?build=20261001a';
+import { UIController } from './ui/UIController.js?build=20261203b';
 import { gameViewportSize, installAutoLandscape, requestLandscape } from './ui/orientation.js?build=20260826b';
 
 async function boot() {

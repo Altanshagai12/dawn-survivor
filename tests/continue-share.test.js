@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reviveFixture } from './helpers/revive-fixture.js';
-import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js';
-import { resultShareData } from '../src/platform/ResultShare.js';
-import { ReviveCommerce, REVIVE_PRODUCT } from '../src/commerce/ReviveCommerce.js';
-import { matchesSkinCatalog, SKIN_STORE_CATALOG, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js';
+import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js?build=20261203b';
+import { resultShareData } from '../src/platform/ResultShare.js?build=20261203b';
+import { ReviveCommerce, REVIVE_PRODUCT } from '../src/commerce/ReviveCommerce.js?build=20261203b';
+import { matchesSkinCatalog, SKIN_STORE_CATALOG, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261203b';
 const run = '74163381-736b-4aaf-9c28-f2e0e6dc634b';
 
 test('simultaneous continuation taps and repeat responses debit exactly 500 and consume one life', async () => {
@@ -40,6 +40,18 @@ test('a banked paid life survives a client restart and never opens the wallet', 
   const client = new ReviveCommerce({ platform: f.platform, request: f.request });
   await client.continueRun(run);
   assert.equal(f.state.charged, 0); assert.equal(f.state.balance, 0);
+});
+
+test('paid continuation is offered only with a banked life or a configured matching catalog', async () => {
+  const f = reviveFixture();
+  assert.equal(await f.commerce.available(), true);
+  assert.equal(f.state.orders.length, 0); assert.equal(f.state.charged, 0);
+  for (const state of [{ready:false}, {ready:true,catalog:{products:[]}}, {ready:true,catalog:{products:[{...REVIVE_PRODUCT,amount:1}]}}]) {
+    const client = new ReviveCommerce({platform:f.platform,request:async()=>state});
+    assert.equal(await client.available(), false);
+  }
+  assert.equal(await new ReviveCommerce({platform:f.platform,request:async()=>({ready:false,balances:{'continue:life':1}})}).available(),true);
+  assert.equal(await new ReviveCommerce({platform:f.platform,request:async()=>{throw new Error('offline')}}).available(),false);
 });
 test('a changed price, durable product, or wrong grant cannot request payment', () => {
   const f = reviveFixture();
@@ -77,7 +89,7 @@ test('adding the life preserves all existing single and bundle skin products', (
 
 test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261203b');
   let resumed = 0, hud = 0;
   const player = { setVelocity() { return this; }, setAlpha() { return this; }, clearTint() { return this; } };
   const scene = {

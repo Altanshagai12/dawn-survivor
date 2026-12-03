@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReplayBuffer, REPLAY_MAX_BYTES, replayAudioSamples, replayFrameAt } from '../src/platform/ReplayBuffer.js';
-import { replayMime } from '../src/platform/ReplayEncoder.js';
-import { shareReplay } from '../src/platform/FeedReplayShare.js';
-import { ReplayRecorder } from '../src/platform/ReplayRecorder.js';
+import { ReplayBuffer, REPLAY_MAX_BYTES, replayAudioSamples, replayFrameAt } from '../src/platform/ReplayBuffer.js?build=20261203b';
+import { replayMime } from '../src/platform/ReplayEncoder.js?build=20261203b';
+import { shareReplay } from '../src/platform/FeedReplayShare.js?build=20261203b';
+import { ReplayRecorder } from '../src/platform/ReplayRecorder.js?build=20261203b';
 
 test('a long run retains only the latest five seconds with a strict frame and byte budget', () => {
   const buffer = new ReplayBuffer();

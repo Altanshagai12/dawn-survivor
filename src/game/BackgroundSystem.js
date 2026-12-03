@@ -1,4 +1,4 @@
-import { cameraCompensatedViewport } from './deviceProfile.js?build=20260826d';
+import { cameraCompensatedViewport } from './deviceProfile.js?build=20261203b';
 
 export function createCameraFittedBackground(scene, texture, zoom) {
   const fit = (width, height) => {

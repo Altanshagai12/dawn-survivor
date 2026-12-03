@@ -20,6 +20,16 @@ export class ReviveCommerce {
     return task;
   }
 
+  async available() {
+    try {
+      const state = await this.request('/state');
+      if (state.balances?.[REVIVE_PRODUCT.grants[0]] > 0) return true;
+      if (!state.ready) return false;
+      this.validate(state.catalog?.products?.find((p) => p.id === REVIVE_PRODUCT.id));
+      return true;
+    } catch { return false; }
+  }
+
   async consume(runId) {
     const grant = REVIVE_PRODUCT.grants[0];
     const result = await this.request('/consume', { grant, context_id: runId });
@@ -55,7 +65,9 @@ export class ReviveCommerce {
     this.validate(product);
     let order = state.pendingOrder;
     if (order && order.productId !== product.id) throw fail('ORDER_PENDING');
-    if (!order) order = await this.request('/orders', { product_id: product.id });
+    // New platform orders bank the paid life atomically with the wallet debit,
+    // even if the app closes before the completion callback arrives.
+    if (!order) order = await this.request('/orders', { product_id: product.id, managed: true });
     this.validate(order, true);
     try {
       await this.complete(order);

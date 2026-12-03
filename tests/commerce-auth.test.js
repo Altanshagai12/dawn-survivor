@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { waitForCommerceAuth } from '../src/commerce/auth.js?build=20260903e';
-import { initPlatform } from '../src/platform/usion.js?build=20260903e';
+import { initPlatform } from '../src/platform/usion.js?build=20261203b';
 import { commerceFixture } from './helpers/skin-commerce-fixture.js';
 
 test('waits for late first INIT and subsequent token without making a request', async () => {
