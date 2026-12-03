@@ -34,7 +34,7 @@ the result screen Retry button. Normal play has none of these overrides.
 
 ## Validation
 
-`npm run check`: 290 passing tests, including parity, saturation/reservation,
+`npm run check`: 303 passing tests, including parity, saturation/reservation,
 network timeout/retry, and immediate result/stale replay response regressions.
 Browser checks: 1280x720 and 844x390, settings, boss, all-upgrade short run,
 offline result, retry, and replay. These are desktop browser observations,
@@ -46,9 +46,10 @@ of this preview. No production deploy or remote push was performed.
 
 ## Result sharing and paid continuation (local preview)
 
-- Results have a **Share to feed** action using `Usion.shareToFeed('text', data)`.
-  The host opens its confirmation sheet. The card includes actual survival time,
-  level and kills, a safe `/` launch path, and one stable request UUID for retries.
+- Results have a **Share last 5 seconds** action using `Usion.uploadFeedVideo`
+  followed by `Usion.shareToFeed('video', { videoReceipt, ...data })`. The host
+  opens its confirmation sheet. The caption includes actual survival time, level
+  and kills, a safe `/` launch path, and one stable request UUID for retries.
 - One continuation per run: **500₮ → 1 HP**, preserving elapsed time, upgrades,
   enemies and boss state. Cooldowns are shifted past time spent in the defeat /
   wallet screen. Three seconds of invulnerability allows safe re-entry.
@@ -80,3 +81,34 @@ of this preview. No production deploy or remote push was performed.
 
 The platform files remain local working-tree changes; the game lives in this
 isolated local checkout. Neither repository has been pushed for this feature.
+
+## Last-five-second gameplay video
+
+- A bounded rolling buffer samples the rendered game canvas at up to 20 fps,
+  maximum 960×540. JPEG frames retain the last five active gameplay seconds
+  (maximum 102 frames / 12 MiB). The essential HP/time/level HUD is composited
+  into the clip. No microphone, camera, OS screen recording or host UI is captured.
+- An AudioWorklet taps the existing game output mix into a bounded mono PCM
+  buffer. Muted game sound remains muted; unsupported audio worklets can still
+  export video. Live gameplay resolution, combat, weapons and timing are unchanged.
+- Defeat/victory freezes the window. Pause/upgrade/payment screens are excluded;
+  continuation starts a fresh buffer. Short runs share only the available duration.
+- Only an explicit Share press encodes and uploads. Export uses a supported
+  MediaRecorder format (MP4 preferred, WebM fallback); newer hosts accept SDK
+  multipart uploads, older video-capable hosts accept MP4 ≤5 MB. Unsupported hosts
+  show an error and never silently publish text instead of the requested video.
+- Encoding takes approximately the clip duration. Backgrounding interrupts it
+  safely and allows retry. The encoded bytes and uploaded receipt are cached for
+  retry/cancel/reopen; results being dismissed abort pending work.
+- Local lab: start a run → **Replay demo · 7s** → **Share last 5 seconds**. The
+  demo records real gameplay/audio and plays the generated file in a local dialog;
+  its upload and publication are simulated. No real Feed post was created.
+- Browser-observed sample at 844×390: **4.99 s, 591,370 bytes, MP4, H.264 video +
+  AAC audio**, playable preview with no console errors. This validates the desktop
+  browser at phone dimensions; physical iOS/Android host playback and posting remain
+  production release checks. Capture sizing is fixed for the run and preserves aspect
+  ratio if the host viewport changes.
+
+References used: local `packages/sdk/src/modules/app-links.js` / SDK types;
+[canvas captureStream](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/captureStream)
+and [MediaRecorder format probing](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).

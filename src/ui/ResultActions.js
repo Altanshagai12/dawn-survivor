@@ -1,4 +1,5 @@
 import { resultShareData } from '../platform/ResultShare.js';
+import { shareReplay } from '../platform/FeedReplayShare.js';
 
 export class ResultActions {
   constructor(ui) {
@@ -10,6 +11,7 @@ export class ResultActions {
   }
 
   clear() {
+    this.session?.controller?.abort();
     this.session = null;
     this.lock(false);
     this.revive.onclick = this.share.onclick = null;
@@ -24,8 +26,8 @@ export class ResultActions {
     this.revive.setAttribute('aria-busy', String(busy));
   }
 
-  show({ result, platform, commerce, runId, canRevive, onRevive }) {
-    const session = {}; this.session = session;
+  show({ result, replay, platform, commerce, runId, canRevive, onRevive }) {
+    const session = { controller: new AbortController() }; this.session = session;
     const mn = this.ui.i18n.lang === 'mn';
     const data = resultShareData(result, this.ui.i18n.lang);
     const reviveLabel = mn ? '1 амь аваад үргэлжлүүлэх · 500₮' : 'Continue with 1 life · 500₮';
@@ -34,19 +36,28 @@ export class ResultActions {
     this.revive.classList.toggle('hidden', !canRevive);
     this.note.classList.toggle('hidden', !canRevive);
     this.share.classList.remove('hidden');
-    this.share.textContent = mn ? 'Feed-д хуваалцах' : 'Share to feed';
+    this.share.textContent = mn ? 'Сүүлийн 5 сек-ийг хуваалцах' : 'Share last 5 seconds';
     this.share.onclick = async () => {
       if (this.share.disabled) return;
       this.lock(true); this.status.textContent = mn ? 'Хуваалцах цонх нээж байна…' : 'Opening share…';
       try {
-        const answer = await platform.shareToFeed(data);
+        const answer = await shareReplay({ platform, replay, data, cache: session,
+          signal: session.controller.signal,
+          onProgress: (stage, ratio) => {
+            if (this.session !== session) return;
+            this.status.textContent = stage === 'confirm' ? (mn ? 'Нийтлэх цонх нээж байна…' : 'Opening post preview…')
+              : `${stage === 'encode' ? (mn ? 'Бичлэг бэлтгэж байна' : 'Preparing clip') : (mn ? 'Бичлэг илгээж байна' : 'Uploading clip')} · ${Math.round(ratio * 100)}%`;
+          },
+        });
         if (answer?.success !== true) throw Object.assign(new Error('share-failed'), { code: answer?.code });
         if (this.session === session) this.status.textContent = mn ? 'Feed-д нийтэллээ' : 'Shared to feed';
         session.shared = true;
       } catch (error) {
         if (this.session !== session) return;
         this.status.textContent = /cancel/i.test(error.code || error.message) ? ''
-          : mn ? 'Хуваалцаж чадсангүй. Дахин оролдоно уу.' : 'Could not share. Please retry.';
+          : error.code === 'replay-unsupported' ? (mn ? 'Энэ хувилбар видео хуваалцахыг дэмжихгүй байна.' : 'Video sharing is unavailable in this version.')
+          : error.code === 'replay-empty' ? (mn ? 'Хуваалцах тоглолтын бичлэг бүрдээгүй байна.' : 'No gameplay clip is available yet.')
+          : (mn ? 'Бичлэг хуваалцаж чадсангүй. Дахин оролдоно уу.' : 'Could not share the clip. Please retry.');
       } finally {
         if (this.session === session) { this.lock(false); this.share.disabled = !!session.shared; }
       }

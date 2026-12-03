@@ -24,6 +24,7 @@ function localAdapter() {
     getAuthToken() { return null; },
     async requestPayment() { throw new Error('Usion wallet is unavailable outside the host'); },
     async shareToFeed() { throw new Error('share-unavailable'); },
+    videoShareMode() { return null; },
     releaseBack() {},
   };
 }
@@ -64,8 +65,14 @@ export async function initPlatform() {
     },
     async shareToFeed(data) {
       if (!this.embedded || !window.Usion.shareToFeed) throw new Error('share-unavailable');
-      return window.Usion.shareToFeed('text', data);
+      return window.Usion.shareToFeed(data.videoReceipt || data.video ? 'video' : 'text', data);
     },
+    videoShareMode() {
+      if (!this.embedded) return null;
+      if (window.Usion.canShareToFeed?.('videoUpload') && window.Usion.uploadFeedVideo) return 'upload';
+      return window.Usion.canShareToFeed?.('video') ? 'inline' : null;
+    },
+    async uploadFeedVideo(blob, options) { return window.Usion.uploadFeedVideo(blob, options); },
     releaseBack() { window.Usion.releaseBackButton?.(); },
   };
 }

@@ -6,19 +6,35 @@ export function installLocalLab(game, ui, profile) {
   if (!['localhost', '127.0.0.1'].includes(location.hostname)) throw new Error('Local only');
   // Laboratory runs never touch platform records or the user's run totals.
   const platform = { saveProfile: async () => true, submitScore: async () => ({ success: true }), friends: async () => [] };
-  const confirmDemo = (title, detail) => new Promise((resolve) => {
+  const confirmDemo = (title, detail, videoBlob) => new Promise((resolve) => {
     const dialog = document.createElement('dialog');
-    dialog.style.cssText = 'width:min(420px,90%);background:#171323;color:#fff;border:1px solid #65e6ff;border-radius:18px;padding:24px';
+    dialog.style.cssText = 'width:min(480px,90%);max-height:calc(100% - 16px);overflow:auto;background:#171323;color:#fff;border:1px solid #65e6ff;border-radius:18px;padding:16px';
     const h = document.createElement('h2'); h.textContent = title;
+    h.style.cssText = 'font-size:22px;line-height:1.15;margin:0 0 8px';
     const p = document.createElement('p'); p.textContent = detail;
+    p.style.cssText = 'font-size:12px;line-height:1.4;margin:6px 0';
     const note = document.createElement('p'); note.textContent = 'LOCAL DEMO · Бодит төлбөр, нийтлэл үүсэхгүй.';
     note.style.cssText = 'color:#65e6ff;font-size:12px';
     const yes = document.createElement('button'); yes.textContent = 'DEMO батлах'; yes.className = 'primary';
     const no = document.createElement('button'); no.textContent = 'Цуцлах'; no.className = 'secondary';
-    const done = (ok) => { dialog.close(); dialog.remove(); resolve(ok); };
+    for (const action of [yes, no]) action.style.cssText = 'min-height:34px;padding:7px;font-size:12px;margin-top:6px';
+    let videoUrl;
+    const done = (ok) => { dialog.close(); dialog.remove(); if (videoUrl) URL.revokeObjectURL(videoUrl); resolve(ok); };
     yes.onclick = () => done(true); no.onclick = () => done(false);
     dialog.oncancel = (event) => { event.preventDefault(); done(false); };
-    dialog.append(h, p, note, yes, no); document.getElementById('app').append(dialog); dialog.showModal();
+    dialog.append(h, p);
+    if (videoBlob) {
+      const video = document.createElement('video');
+      videoUrl = URL.createObjectURL(videoBlob); video.src = videoUrl;
+      video.controls = true; video.playsInline = true; video.autoplay = true;
+      video.style.cssText = 'width:100%;max-height:35vh;background:#000;border-radius:8px';
+      video.setAttribute('aria-label', 'Last five seconds of gameplay');
+      video.addEventListener('loadedmetadata', () => {
+        note.textContent = `LOCAL DEMO · ${Number.isFinite(video.duration) ? video.duration.toFixed(2) + 's' : 'video'} · ${Math.round(videoBlob.size / 1024)} KB · ${videoBlob.type} · Бодит нийтлэл үүсэхгүй.`;
+      });
+      dialog.append(video);
+    }
+    dialog.append(note, yes, no); document.getElementById('app').append(dialog); dialog.showModal();
   });
   const demo = reviveFixture(async (amount) => {
     const approved = await confirmDemo('Хэтэвч · 500₮', `${amount}₮ → 1 амь. Одоогийн level, upgrade, хугацаагаа хадгалж үргэлжлүүлнэ.`);
@@ -26,8 +42,16 @@ export function installLocalLab(game, ui, profile) {
     return { success: true };
   });
   game.registry.set('reviveCommerce', demo.commerce);
+  const videos = new Map();
+  platform.videoShareMode = () => 'upload';
+  platform.uploadFeedVideo = async (blob, options) => {
+    videos.set(options.requestId, blob);
+    while (videos.size > 3) videos.delete(videos.keys().next().value);
+    options.onProgress?.({ loaded: blob.size, total: blob.size });
+    return { receipt: options.requestId };
+  };
   platform.shareToFeed = async (data) => {
-    if (!await confirmDemo('Feed-д хуваалцах · DEMO', data.text)) throw Object.assign(new Error('CANCELLED'), { code: 'CANCELLED' });
+    if (!await confirmDemo('Feed-д хуваалцах · DEMO', data.text, videos.get(data.videoReceipt))) throw Object.assign(new Error('CANCELLED'), { code: 'CANCELLED' });
     return { success: true };
   };
   game.registry.set('platform', platform);
@@ -73,6 +97,18 @@ export function installLocalLab(game, ui, profile) {
     scene.state.hp = 0;
     await scene.endRun(false);
     bar.style.display = 'none';
+  });
+  button('Replay demo · 7s', (scene) => {
+    const runId = scene.runId;
+    scene.weaponAudio.unlock();
+    scene.enemySystem.playerInvulnerableUntil = Infinity;
+    scene.state.gainXp = () => {};
+    scene.inputController.snapshot = () => ({ moveX: .3, moveY: 0, aimX: 1, aimY: 0, firing: true });
+    message.textContent = 'LOCAL DEMO · 7 секунд буудаад үр дүнгээ нээнэ.';
+    setTimeout(() => {
+      if (current().runId !== runId || current().ended) return;
+      scene.state.hp = 0; void scene.endRun(false); bar.style.display = 'none';
+    }, 7000);
   });
   new MutationObserver(() => {
     if (document.getElementById('result-modal').classList.contains('hidden')) bar.style.display = 'flex';

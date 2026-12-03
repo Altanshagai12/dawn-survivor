@@ -3,6 +3,7 @@ import { FrameMonitor, visualBudget } from './PlayPreferences.js';
 import { CombatReadability } from './CombatReadability.js';
 import { ResultSync } from '../platform/ResultSync.js';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js';
+import { ReplayRecorder } from '../platform/ReplayRecorder.js';
 import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20260828i';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
@@ -102,6 +103,7 @@ export class GameScene extends Phaser.Scene {
     this.premiumVfx = new PremiumVfxDirector(this, this.state.skin);
     this.weaponAudio = new PremiumWeaponAudio({ voiceCap: this.performance.audioVoiceCap });
     this.weaponAudio.preloadSkin?.(this.state.skin);
+    this.replayRecorder = new ReplayRecorder(this);
     this.inputController = new InputController(this);
     this.barrier = new BossBarrierSystem(this);
     this.spawner = new Spawner(this);
@@ -355,6 +357,7 @@ export class GameScene extends Phaser.Scene {
   async endRun(won) {
     if (this.ended) return;
     this.ended = true;
+    const replay = this.replayRecorder?.freeze(this.state.elapsed * 1000);
     this.inputController.reset();
     this.physics.pause();
     this.scene?.pause();
@@ -381,7 +384,7 @@ export class GameScene extends Phaser.Scene {
     // this result so an old response cannot reopen it during the next run.
     this.ui.showResult(result, []);
     this.ui.resultActions?.show({
-      result, platform: this.platform, commerce: this.game.registry.get('reviveCommerce'),
+      result, replay, platform: this.platform, commerce: this.game.registry.get('reviveCommerce'),
       runId: this.runId, canRevive: !won && this.state.hp <= 0 && this.revivesUsed === 0,
       onRevive: () => this.reviveRun(),
     });
@@ -415,6 +418,7 @@ export class GameScene extends Phaser.Scene {
   reviveRun() {
     if (!this.ended || this.state.hp > 0 || this.revivesUsed !== 0) return false;
     this.revivesUsed = 1;
+    this.replayRecorder?.reset();
     this.state.hp = 1;
     this.state.isInvincible = true;
     this.enemySystem.playerInvulnerableUntil = Infinity;
@@ -441,6 +445,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   cleanup() {
+    this.replayRecorder?.destroy();
     this.ui.onPreferencesChange = null;
     this.scale.off('resize', this.onResize);
     this.inputController?.destroy();
