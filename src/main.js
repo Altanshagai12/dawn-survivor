@@ -5,7 +5,7 @@ import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20261207
 import { WEAPONS } from './data/weapons.js?build=20261207n';
 import { BootScene } from './game/BootScene.js?build=20261207n';
 import { GameScene } from './game/GameScene.js?build=20261207n';
-import { gameRenderResolution } from './game/deviceProfile.js?build=20261203b';
+import { canvasSize, deviceDpr, installRenderResolution, renderResolution } from './game/renderResolution.js?build=20261207n';
 import { installVisibleResume } from './game/runtimeLifecycle.js?build=20260825r';
 import { singleFlight, startFreshRun } from './game/runLifecycle.js?build=20260901i';
 import { defaultProfile, initPlatform } from './platform/usion.js?build=20261207a';
@@ -34,26 +34,28 @@ async function boot() {
     cores: navigator.hardwareConcurrency || 8,
     memory: navigator.deviceMemory || 8,
   };
+  // The canvas is drawn at the screen's real density (renderResolution.js).
+  // On localhost, ?dpr=3 runs the phone path on a desktop screen.
+  const localhost = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const forcedDpr = localhost ? Number(new URLSearchParams(location.search).get('dpr')) || 0 : 0;
+  const dpr = () => forcedDpr || deviceDpr();
+  const resolution = renderResolution(viewport, renderProfile, dpr());
+  const canvas = canvasSize(viewport, resolution);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
-    resolution: gameRenderResolution(window.devicePixelRatio, renderProfile),
     backgroundColor: '#09080d',
     render: { antialias: true, pixelArt: false, roundPixels: true },
-    scale: { mode: Phaser.Scale.NONE, width: viewport.width, height: viewport.height },
+    scale: { mode: Phaser.Scale.NONE, width: canvas.width, height: canvas.height },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     scene: [BootScene, GameScene],
     fps: { target: 60, min: 30, smoothStep: true, forceSetTimeOut: false },
   });
   installVisibleResume(game);
-  const resizeGame = () => {
-    const next = gameViewportSize();
-    if (game.scale.width !== next.width || game.scale.height !== next.height) {
-      game.scale.resize(next.width, next.height);
-    }
-  };
-  addEventListener('resize', resizeGame, { passive: true });
-  addEventListener('orientationchange', resizeGame, { passive: true });
+  game.registry.set('renderResolution', resolution);
+  const renderControl = installRenderResolution(game, { viewport: gameViewportSize, profile: renderProfile, dpr });
+  game.registry.set('renderControl', renderControl);
+  const resizeGame = renderControl.apply;
 
   game.registry.set('platform', platform);
   game.registry.set('reviveCommerce', reviveCommerce);
@@ -77,7 +79,7 @@ async function boot() {
     }
   });
   platform.releaseBack();
-  if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('lab')) {
+  if (localhost && new URLSearchParams(location.search).has('lab')) {
     const { installLocalLab } = await import('../tests/local-polish-lab.js');
     installLocalLab(game, ui, profile);
   }

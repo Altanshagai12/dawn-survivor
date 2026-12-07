@@ -1,7 +1,7 @@
 import { CHARACTER_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20261207n';
 import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
 import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261203b';
-import { CombatReadability } from './CombatReadability.js?build=20261203b';
+import { CombatReadability } from './CombatReadability.js?build=20261207n';
 import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js?build=20261203b';
 import { ReplayRecorder } from '../platform/ReplayRecorder.js?build=20261203b';
@@ -10,7 +10,7 @@ import { HEROES } from '../data/heroes.js?build=20260828i';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
 import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
 import { WEAPONS } from '../data/weapons.js?build=20261207n';
-import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261203b';
+import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261207n';
 import { CombatSystem } from './CombatSystem.js?build=20261207n';
 import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207n';
 import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207n';
@@ -40,6 +40,12 @@ import {
   attachGroundShadow, createGameTextures, createPlayerLights, createReloadIndicator,
   syncGroundShadow, syncPlayerLights, syncReloadIndicator,
 } from './VisualEffects.js?build=20260901d';
+
+// World zoom on screen: the device profile's zoom in CSS pixels times the
+// canvas density (renderResolution.js), so the view covers the same world everywhere.
+function sceneCameraZoom(scene) {
+  return scene.performance.cameraZoom * (scene.renderResolution || 1);
+}
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
@@ -108,9 +114,11 @@ export class GameScene extends Phaser.Scene {
     const selectedSkin = PREMIUM_SKINS[this.selection.skinId];
     const skin = selectedSkin?.id ? selectedSkin : null;
     this.state = new RunState(HEROES[this.selection.heroId], WEAPONS[this.selection.weaponId], skin);
+    // The canvas is renderResolution times its CSS box; cameras zoom by the same factor.
+    this.renderResolution = Number(this.game.registry.get('renderResolution')) || 1;
     this.performance = gameDeviceProfile({
       coarse: matchMedia('(pointer: coarse)').matches,
-      width: this.scale.width,
+      width: this.scale.width / this.renderResolution,
       cores: navigator.hardwareConcurrency || 8,
       memory: navigator.deviceMemory || 8,
     });
@@ -141,12 +149,23 @@ export class GameScene extends Phaser.Scene {
     this.abilityButton = document.getElementById('ability-button');
     this.abilityButton?.classList.toggle('hidden', this.state.hero.id !== 'hina');
     this.syncAbilityCooldown();
+    this.onRenderResolution = (_parent, value) => this.setRenderResolution(value);
+    this.game.registry.events?.on('changedata-renderResolution', this.onRenderResolution);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
+  }
+
+  setRenderResolution(value) {
+    const resolution = Number(value) || 1;
+    if (resolution === this.renderResolution) return;
+    this.renderResolution = resolution;
+    this.cameras.main.setZoom(sceneCameraZoom(this));
+    this.backgroundFit?.setZoom(sceneCameraZoom(this));
   }
 
   createWorld() {
     this.physics.world.setBounds(-100000, -100000, 200000, 200000);
-    const background = createCameraFittedBackground(this, 'ashen-map', this.performance.cameraZoom);
+    const background = createCameraFittedBackground(this, 'ashen-map', sceneCameraZoom(this));
+    this.backgroundFit = background;
     this.background = background.sprite;
     this.onResize = background.resize;
     this.scale.on('resize', this.onResize);
@@ -187,7 +206,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.weaponSkin = applyWeaponSkin(this);
     this.cameras.main.startFollow(this.player, true, .11, .11);
-    this.cameras.main.setZoom(this.performance.cameraZoom);
+    this.cameras.main.setZoom(sceneCameraZoom(this));
     this.playerLights = createPlayerLights(this, this.player, this.performance.lightScale);
     this.reloadIndicator = createReloadIndicator(this, this.player);
   }
@@ -214,6 +233,8 @@ export class GameScene extends Phaser.Scene {
       if (this.frameMonitor.samples.length >= 120) {
         if (stats.p95 > 28) this.autoReduced = true;
         else if (stats.p95 < 19) this.autoReduced = false;
+        // Still slow with effects reduced: draw at 2x for the rest of the session.
+        if (this.autoReduced && this.renderResolution > 2) this.game.registry.get('renderControl')?.cap(2);
       }
       this.applyPreferences();
       const display = document.getElementById('performance-display');
@@ -514,6 +535,7 @@ export class GameScene extends Phaser.Scene {
     this.replayRecorder?.destroy();
     this.ui.onPreferencesChange = null;
     this.scale.off('resize', this.onResize);
+    this.game?.registry?.events?.off('changedata-renderResolution', this.onRenderResolution);
     this.inputController?.destroy();
     this.characterAbility?.destroy();
     this.summons?.destroy();

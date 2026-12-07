@@ -18,6 +18,8 @@ export class CombatReadability {
       const label = this.scene.add.text(item.x, item.y, `${Math.round(item.amount)}`, {
         fontFamily: 'system-ui, sans-serif', fontSize: item.boss ? '19px' : '15px', fontStyle: 'bold',
         color: item.boss ? '#ffd78b' : '#dffcff', stroke: '#10131d', strokeThickness: 3,
+        // Rasterize at the canvas density so the camera zoom does not blur it.
+        resolution: this.scene.renderResolution || 1,
       }).setOrigin(.5).setDepth(42);
       this.active++;
       this.scene.tweens.add({ targets: label, y: item.y - 26, alpha: 0, duration: 600,

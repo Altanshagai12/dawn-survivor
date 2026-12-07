@@ -53,7 +53,9 @@ test('mobile boots directly into automatic landscape with dedicated Hina ability
   assert.match(html, /id="ability-button"/);
   assert.match(main, /requestLandscape\(\)/);
   assert.match(main, /gameViewportSize\(\)/);
-  assert.match(main, /game\.scale\.resize/);
+  // Resizes go through the density-aware canvas sizing (renderResolution.js).
+  assert.match(main, /installRenderResolution\(game, \{ viewport: gameViewportSize/);
+  assert.match(main, /const resizeGame = renderControl\.apply;/);
   assert.match(input, /event\.button === 2/);
   assert.match(css, /html\.mobile-rotated #app/);
   assert.match(css, /rotate\(90deg\)/);
@@ -64,7 +66,9 @@ test('mobile boots directly into automatic landscape with dedicated Hina ability
   assert.match(html, /main\.js\?build=20261207n/);
   assert.match(html, /weapon-shop\.css\?build=20260903f/);
   assert.match(html, /loadout\.css\?build=20260903d/);
-  assert.match(main, /resolution:\s*gameRenderResolution\(window\.devicePixelRatio, renderProfile\)/);
+  // Phaser 4 has no game-wide resolution setting: the canvas itself is sized by density.
+  assert.doesNotMatch(main, /^\s*resolution:/m);
+  assert.match(main, /scale:\s*\{\s*mode:\s*Phaser\.Scale\.NONE,\s*width:\s*canvas\.width,\s*height:\s*canvas\.height\s*\}/);
   assert.match(main, /render:\s*\{\s*antialias:\s*true,\s*pixelArt:\s*false,\s*roundPixels:\s*true\s*\}/);
   assert.doesNotMatch(css, /--app-viewport-(?:width|height)[^;]*\+\s*2px/);
   assert.match(html, /minimum-scale=1,maximum-scale=1/);
