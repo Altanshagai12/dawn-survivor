@@ -1,13 +1,13 @@
 import { BootScene } from '../../src/game/BootScene.js';
-import { GameScene } from '../../src/game/GameScene.js?build=20261207n';
+import { GameScene } from '../../src/game/GameScene.js?build=20261207p';
 import { singleFlight, startFreshRun } from '../../src/game/runLifecycle.js';
 import { installVisibleResume } from '../../src/game/runtimeLifecycle.js';
-import { UIController } from '../../src/ui/UIController.js?build=20261207n';
+import { UIController } from '../../src/ui/UIController.js?build=20261207p';
 import { createI18n } from '../../src/ui/i18n.js';
 import { HEROES } from '../../src/data/heroes.js';
 import { WEAPONS } from '../../src/data/weapons.js';
 import { PREMIUM_SKINS } from '../../src/data/skins.js';
-import { normalizeWeaponSkinProfile } from '../../src/data/weaponSkins.js?build=20261207n';
+import { normalizeWeaponSkinProfile } from '../../src/data/weaponSkins.js?build=20261207p';
 import { DIRECTION_ROWS, HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../../src/config/assets.js';
 import { defaultProfile } from '../../src/platform/usion.js?build=20261207a';
 import { gameViewportSize, installAutoLandscape, requestLandscape } from '../../src/ui/orientation.js';

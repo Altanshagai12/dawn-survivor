@@ -1,8 +1,5 @@
-import { BOSS_ATLASES, ENEMY_ATLASES } from '../config/assets.js?build=20261207n';
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { BOSSES, ENEMY_SPAWN_SESSIONS } from '../data/enemies.js?build=20260828i';
-import { playDirectional } from './animations.js?build=20260828g';
-import { attachGroundShadow } from './VisualEffects.js?build=20260825r';
 
 export function rectangularEdgeSpawn(view, random = Math.random, minMargin = 36, maxMargin = 108) {
   const margin = minMargin + random() * (maxMargin - minMargin);
@@ -101,27 +98,22 @@ export class Spawner {
     return fallback;
   }
 
-  acquire(atlas, x, y, frame = 24) {
-    let sprite = this.scene.enemies.get(x, y, atlas.key, frame);
+  // A pooled sprite for this creature (its art is put on in setupSprite).
+  acquire(id, x, y) {
+    const key = this.scene.creatures?.look(id)?.art.key ?? '__MISSING';
+    const sprite = this.scene.enemies.get(x, y, key, key === '__MISSING' ? undefined : 'move-S-0');
     if (!sprite) return null;
-    if (sprite.texture.key !== atlas.key) sprite.setTexture(atlas.key, frame);
     sprite.enableBody?.(true, x, y, true, true);
     sprite.setActive(true).setVisible(true).setPosition(x, y).setAlpha(1).clearTint();
     sprite.groundShadow?.setActive(true).setVisible(true);
     return sprite;
   }
 
-  setupSprite(sprite, definition, atlas, snapshot) {
-    const scale = definition.size / atlas.frameHeight;
+  setupSprite(sprite, definition, snapshot) {
+    // Without art (a failed download) the creature still fights, drawn at its size.
+    const scale = this.scene.creatures?.dress(sprite, definition) ?? definition.size / 32;
     sprite.setScale(scale).setDepth(definition.boss ? 24 : 20).setDataEnabled();
     sprite.data?.reset?.();
-    if (!sprite.groundShadow) attachGroundShadow(this.scene, sprite, {
-      width: sprite.displayWidth * .66,
-      height: definition.boss ? Math.max(12, sprite.displayWidth * .18) : 10,
-      offsetY: sprite.displayHeight * .31,
-      depth: definition.boss ? 23 : 19,
-      alpha: .4,
-    });
     sprite.spawnId = this.nextId++;
     sprite.spawnSessionId = snapshot.spawnSessionId;
     sprite.spawnTime = snapshot.spawnTime;
@@ -141,17 +133,15 @@ export class Spawner {
     sprite.knockbackUntil = 0;
     sprite.status = { burnUntil: 0, burnTick: 0, freezeUntil: 0 };
     sprite.body.setSize(definition.radius * 2 / scale, definition.radius * 2 / scale, true);
-    playDirectional(sprite, atlas.key, 0, 1, true);
     return sprite;
   }
 
   spawnEnemy(definition, point = null, session = null) {
     if (!definition) return null;
     const spawn = point || this.spawnPoint();
-    const atlas = ENEMY_ATLASES[definition.id];
-    const sprite = this.acquire(atlas, spawn.x, spawn.y);
+    const sprite = this.acquire(definition.id, spawn.x, spawn.y);
     const snapshot = enemySpawnSnapshot(definition, session, this.scene.state?.elapsed);
-    return sprite ? this.setupSprite(sprite, definition, atlas, snapshot) : null;
+    return sprite ? this.setupSprite(sprite, definition, snapshot) : null;
   }
 
   spawnBoss(definition) {
@@ -165,12 +155,11 @@ export class Spawner {
         if (this.scene.obstacles?.isSpawnClear?.(point, definition.radius + 18) ?? true) break;
       }
     }
-    const atlas = BOSS_ATLASES[definition.id];
-    const sprite = this.acquire(atlas, point.x, point.y);
+    const sprite = this.acquire(definition.id, point.x, point.y);
     if (!sprite) { this.spawnedBosses.delete(definition.id); return null; }
     const bossDefinition = { ...definition, boss: true, xp: 0 };
     const snapshot = enemySpawnSnapshot(bossDefinition, null, this.scene.state?.elapsed);
-    this.setupSprite(sprite, bossDefinition, atlas, snapshot);
+    this.setupSprite(sprite, bossDefinition, snapshot);
     this.scene.activeBoss = sprite;
     if (arena) this.scene.barrier?.activate(arena.center.x, arena.center.y);
     this.scene.ui.toast(`${definition.name} approaches`, 2400);
@@ -183,6 +172,7 @@ export class Spawner {
     enemy.chargeTell?.forEach((node) => node.destroy());
     enemy.chargeTell = null;
     enemy.setVelocity(0, 0).disableBody?.(true, true);
+    enemy.anims?.stop();
     enemy.setActive(false).setVisible(false);
     enemy.groundShadow?.setActive(false).setVisible(false);
   }

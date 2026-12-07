@@ -1,6 +1,6 @@
 import { weaponArtForSkin } from '../data/skins.js?build=20260903d';
-import { hasWeaponSkinAccess, normalizeWeaponSkinProfile, selectedWeaponSkin, setWeaponSkin, weaponSkinOptions } from '../data/weaponSkins.js?build=20261207n';
-import { WeaponPurchaseModal } from './WeaponPurchaseModal.js?build=20261207n';
+import { hasWeaponSkinAccess, normalizeWeaponSkinProfile, selectedWeaponSkin, setWeaponSkin, weaponSkinOptions } from '../data/weaponSkins.js?build=20261207p';
+import { WeaponPurchaseModal } from './WeaponPurchaseModal.js?build=20261207p';
 import { heroPassiveCopy } from './uiFormatters.js?build=20260828a';
 import { bindSkinSwipe } from './skinSwipe.js?build=20260902b';
 

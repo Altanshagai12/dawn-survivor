@@ -1,6 +1,6 @@
-import { SkinCommerce } from '../../src/commerce/SkinCommerce.js?build=20261207n';
-import { SKIN_STORE_CATALOG } from '../../src/data/skinProducts.js?build=20261207n';
-import { normalizeWeaponSkinProfile } from '../../src/data/weaponSkins.js?build=20261207n';
+import { SkinCommerce } from '../../src/commerce/SkinCommerce.js?build=20261207p';
+import { SKIN_STORE_CATALOG } from '../../src/data/skinProducts.js?build=20261207p';
+import { normalizeWeaponSkinProfile } from '../../src/data/weaponSkins.js?build=20261207p';
 
 // In-memory protocol simulator. NEVER contacts Usions or charges a real wallet.
 export function commerceFixture() {

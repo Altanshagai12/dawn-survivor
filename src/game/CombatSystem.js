@@ -357,6 +357,7 @@ export class CombatSystem {
     }
     this.scene.flashEffect(enemy.x, enemy.y, 1, definition.boss ? 1.8 : .65);
     enemy.boomerTell?.destroy();
+    this.scene.creatures?.die(enemy);
     if (this.scene.spawner?.releaseEnemy) this.scene.spawner.releaseEnemy(enemy);
     else enemy.destroy();
   }

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TEN_MINUTES_BALANCE } from '../src/config/balance.js';
-import { HERO_ATLASES } from '../src/config/assets.js';
 import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
@@ -14,6 +13,7 @@ function cloneSprite(x, y) {
   return {
     active: true, x, y,
     setDepth() { return this; }, setScale() { return this; }, setAlpha() { return this; },
+    setFlipX(flip) { this.flipX = flip; return this; },
     setTint() { return this; }, setRotation() { return this; }, destroy() { this.active = false; },
   };
 }
@@ -98,7 +98,7 @@ test('a cross-hero weapon skin leaves Hina dash and clone visuals original', () 
   const clones = [];
   const scene = {
     time: { now: 1000 }, state,
-    player: { x: 20, y: 30, scaleX: .5, frame: { name: 24 }, setVelocity() {} },
+    player: { x: 20, y: 30, scaleX: .5, flipX: true, texture: { key: 'hero-hina-art' }, frame: { name: 'run-E-3' }, setVelocity() {} },
     add: {
       sprite(x, y, key, frame) {
         const clone = cloneSprite(x, y);
@@ -118,9 +118,10 @@ test('a cross-hero weapon skin leaves Hina dash and clone visuals original', () 
   };
   const system = new CharacterAbilitySystem(scene);
   system.startDash({ moveX: -1, moveY: 0, aimX: 1, aimY: 0 });
-  assert.equal(clones[0].texture, HERO_ATLASES.hina.key);
+  assert.equal(clones[0].texture, 'hero-hina-art', 'a shadow of her own art');
   assert.equal(clones[0].tint, 0xaa70ff);
-  assert.equal(clones[0].frame, 24);
+  assert.equal(clones[0].frame, 'run-E-3', 'frozen in the pose she dashed from');
+  assert.equal(clones[0].flipX, true);
   assert.equal(system.nextDashAt, 3000);
   const previousPhaser = globalThis.Phaser;
   globalThis.Phaser = { Math: { Angle: { Between: () => 0 } } };

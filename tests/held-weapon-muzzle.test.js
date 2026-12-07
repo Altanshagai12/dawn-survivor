@@ -6,7 +6,7 @@ import { HERO_ATLASES } from '../src/config/assets.js';
 import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207n';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
 import { RunState } from '../src/game/RunState.js';
 import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207n';
 import { applyWeaponSkin, heldWeaponMuzzle, syncWeaponSkin } from '../src/game/SkinPresentation.js';

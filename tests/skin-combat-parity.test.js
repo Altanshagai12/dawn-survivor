@@ -5,7 +5,7 @@ import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
 import { skinProjectileEnvelope } from '../src/data/skinProjectileBounds.js';
 import { WEAPONS } from '../src/data/weapons.js';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207n';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
 import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207n';
 import { RunState } from '../src/game/RunState.js';
 import { applyWeaponSkin } from '../src/game/SkinPresentation.js';

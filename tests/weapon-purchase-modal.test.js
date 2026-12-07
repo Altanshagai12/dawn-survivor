@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { WeaponPurchaseModal } from '../src/ui/WeaponPurchaseModal.js?build=20261207n';
-import { applySkinEntitlements, hasWeaponSkinAccess } from '../src/data/weaponSkins.js?build=20261207n';
+import { WeaponPurchaseModal } from '../src/ui/WeaponPurchaseModal.js?build=20261207p';
+import { applySkinEntitlements, hasWeaponSkinAccess } from '../src/data/weaponSkins.js?build=20261207p';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
 

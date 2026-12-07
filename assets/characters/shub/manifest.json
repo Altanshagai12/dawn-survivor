@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "id": "shub",
+ "kind": "creature",
+ "frameWidth": 414,
+ "frameHeight": 480,
+ "baseline": 376,
+ "figureHeight": 322,
+ "anims": {
+  "move": {
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "windup": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "intro": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false,
+   "dirs": [
+    "E"
+   ]
+  }
+ }
+}

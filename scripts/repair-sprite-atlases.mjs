@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
-import { BOSS_ATLASES, ENEMY_ATLASES, HERO_ATLASES } from '../src/config/assets.js';
-import { cleanSimpleAtlas, erodeExteriorPixels, stripPaleOutline, writeSpriteWebp } from './sprite-edge-cleanup.mjs';
+import { HERO_ATLASES } from '../src/config/assets.js';
+import { erodeExteriorPixels, stripPaleOutline, writeSpriteWebp } from './sprite-edge-cleanup.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const shouldWrite = process.argv.includes('--write');
@@ -239,19 +239,11 @@ async function checkAtlas(atlas) {
   if (problems.length) throw new Error(`${atlas.key}: non-isolated frames ${problems.join(', ')}`);
 }
 
-const atlases = [...Object.values(HERO_ATLASES), ...Object.values(BOSS_ATLASES)];
-if (shouldWrite) {
-  for (const atlas of atlases) await repairAtlas(atlas);
-  const cleanEnemies = Object.values(ENEMY_ATLASES)
-    .filter((atlas) => !['enemy-creeper', 'enemy-crawler'].includes(atlas.key));
-  for (const atlas of cleanEnemies) {
-    const source = resolve(root, atlas.file.replace('-clean.webp', '.png').replace(/^\.\//, ''));
-    const output = resolve(root, atlas.file.replace(/^\.\//, ''));
-    const removed = await cleanSimpleAtlas(source, output);
-    console.log(`Repaired ${atlas.key}: removed ${removed.palePixels} pale and ${removed.edgePixels} exterior pixels.`);
-  }
-}
+// Enemies and bosses moved to the pose-guided art (assets/characters, checked by
+// scripts/art/check-character-art.mjs); only the original hero sheets remain here.
+const atlases = Object.values(HERO_ATLASES);
+if (shouldWrite) for (const atlas of atlases) await repairAtlas(atlas);
 if (shouldCheck) {
   for (const atlas of atlases) await checkAtlas(atlas);
-  console.log(`Verified ${atlases.length * 48} isolated hero and boss frames.`);
+  console.log(`Verified ${atlases.length * 48} isolated original hero frames.`);
 }

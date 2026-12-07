@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207n';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
 import {
   launchSegmentHit, resolveProjectileLaunchHits, resolveProjectileTravelHits,
 } from '../src/game/ProjectileLaunchCollision.js';

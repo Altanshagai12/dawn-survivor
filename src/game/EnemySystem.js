@@ -1,9 +1,6 @@
-import { BOSS_ATLASES, ENEMY_ATLASES } from '../config/assets.js?build=20261207n';
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
-import { playDirectional } from './animations.js?build=20260828g';
 import { isBossCharging } from './EnemyKnockback.js';
 import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207n';
-import { syncGroundShadow } from './VisualEffects.js?build=20260825r';
 
 export const PLAYER_INVULNERABILITY_MS = TEN_MINUTES_BALANCE.player.hitIFramesMs;
 export const PLAYER_INVULNERABILITY_BLINK_MS = TEN_MINUTES_BALANCE.player.hitBlinkMs;
@@ -55,17 +52,8 @@ export class EnemySystem {
       } else if (enemy.enemyDef.boss) this.updateBoss(enemy, nx, ny, speed, now);
       else this.updateRegular(enemy, nx, ny, distance, speed, now);
       if (!enemy.active) return;
-      const atlas = enemy.enemyDef.boss ? BOSS_ATLASES[enemy.enemyDef.id] : ENEMY_ATLASES[enemy.enemyDef.id];
       const visualRange = this.scene.performance.mobile ? 720 : 1050;
-      if (distance <= visualRange || enemy.enemyDef.boss) {
-        playDirectional(enemy, atlas.key, enemy.body.velocity.x, enemy.body.velocity.y, true);
-        enemy.groundShadow?.setVisible(true);
-        syncGroundShadow(enemy);
-      } else {
-        enemy.anims?.stop();
-        enemy.setFrame(24);
-        enemy.groundShadow?.setVisible(false);
-      }
+      this.scene.creatures?.show(enemy, distance <= visualRange || enemy.enemyDef.boss, now, distance, nx, ny);
       if (distance > 2300 && !enemy.enemyDef.boss) this.scene.spawner.releaseEnemy(enemy);
     });
     this.scene.enemyBullets.getChildren().forEach((bullet) => {

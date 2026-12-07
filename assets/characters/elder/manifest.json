@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "id": "elder",
+ "kind": "creature",
+ "frameWidth": 354,
+ "frameHeight": 418,
+ "baseline": 381,
+ "figureHeight": 304,
+ "anims": {
+  "move": {
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "attack": {
+   "frames": 8,
+   "fps": 14,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "intro": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false,
+   "dirs": [
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 9,
+   "loop": false,
+   "dirs": [
+    "S"
+   ]
+  }
+ }
+}

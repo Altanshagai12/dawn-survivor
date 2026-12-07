@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   Spawner, enemySpawnSnapshot, followedCameraView,
   rectangularEdgeSpawn, shubArenaLayout,
-} from '../src/game/Spawner.js?build=20261207n';
+} from '../src/game/Spawner.js?build=20261207p';
 
 const view = { x: 100, y: 200, right: 900, bottom: 650, width: 800, height: 450 };
 
@@ -109,7 +109,7 @@ test('spawnEnemy copies fixed session HP once and ignores the player damage buil
   };
   const spawner = new Spawner(scene);
   spawner.acquire = () => ({});
-  spawner.setupSprite = (sprite, _definition, _atlas, snapshot) => Object.assign(sprite, snapshot);
+  spawner.setupSprite = (sprite, _definition, snapshot) => Object.assign(sprite, snapshot);
   const enemy = spawner.spawnEnemy(
     { id: 'tentacle', hp: 24 }, { x: 0, y: 0 }, { id: 'tentacle-final', hp: 100 },
   );

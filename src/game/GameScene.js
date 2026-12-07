@@ -1,4 +1,4 @@
-import { CHARACTER_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20261207n';
+import { CHARACTER_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20261207p';
 import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
 import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261203b';
 import { CombatReadability } from './CombatReadability.js?build=20261207n';
@@ -6,22 +6,24 @@ import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js?build=20261203b';
 import { ReplayRecorder } from '../platform/ReplayRecorder.js?build=20261203b';
 import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
-import { HEROES } from '../data/heroes.js?build=20260828i';
+import { HEROES } from '../data/heroes.js?build=20261207p';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
 import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
-import { WEAPONS } from '../data/weapons.js?build=20261207n';
+import { WEAPONS } from '../data/weapons.js?build=20261207p';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261207n';
-import { CombatSystem } from './CombatSystem.js?build=20261207n';
-import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207n';
-import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207n';
-import { EnemySystem } from './EnemySystem.js?build=20261207n';
+import { CombatSystem } from './CombatSystem.js?build=20261207p';
+import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207p';
+import { CreatureDirector } from './CreatureDirector.js?build=20261207p';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207p';
+import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207p';
+import { EnemySystem } from './EnemySystem.js?build=20261207p';
 import { InputController } from './InputController.js?build=20261001a';
 import { LootSystem } from './LootSystem.js?build=20260910b';
 import { RunState } from './RunState.js?build=20260828f';
-import { Spawner } from './Spawner.js?build=20261207n';
+import { Spawner } from './Spawner.js?build=20261207p';
 import { SummonSystem } from './SummonSystem.js?build=20260910a';
 import { UpgradeEffectSystem } from './UpgradeEffectSystem.js?build=20260828e';
-import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207n';
+import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207p';
 import { PremiumWeaponAudio } from './PremiumWeaponAudio.js?build=20261203b';
 import { presentWeaponShot } from './WeaponPresentation.js?build=20261207n';
 import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207n';
@@ -79,6 +81,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadEnemyArt(this);
     // Heroes redrawn with the pose-guided art: only the selected one is loaded, and
     // it always holds a separately drawn gun (the plain one unless a skin is worn).
     const art = Object.hasOwn(CHARACTER_ART, this.selection?.heroId) ? CHARACTER_ART[this.selection.heroId] : null;
@@ -134,6 +137,7 @@ export class GameScene extends Phaser.Scene {
     this.replayRecorder = new ReplayRecorder(this);
     this.inputController = new InputController(this);
     this.barrier = new BossBarrierSystem(this);
+    this.creatures = new CreatureDirector(this);
     this.spawner = new Spawner(this);
     this.combat = new CombatSystem(this);
     this.loot = new LootSystem(this);
@@ -275,6 +279,7 @@ export class GameScene extends Phaser.Scene {
     this.premiumVfx?.update(deltaSeconds);
     this.combat.update(deltaMs, input);
     this.spawner.update(deltaSeconds);
+    this.creatures.update(this.state.elapsed, this.time.now);
     this.enemySystem.update(deltaSeconds);
     if (this.ended) return;
     this.loot.update();
@@ -541,6 +546,8 @@ export class GameScene extends Phaser.Scene {
     this.summons?.destroy();
     this.weaponAudio?.destroy();
     this.premiumVfx?.destroy();
+    this.creatures?.destroy();
+    this.creatures = null;
     destroyWeaponSkin(this.weaponSkin);
     if (this.state?.skin) {
       this.textures.remove(this.state.skin.vfxKey);

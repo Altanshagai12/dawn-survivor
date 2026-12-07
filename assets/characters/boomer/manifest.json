@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "id": "boomer",
+ "kind": "creature",
+ "frameWidth": 176,
+ "frameHeight": 180,
+ "baseline": 149,
+ "figureHeight": 141,
+ "anims": {
+  "move": {
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "ignite": {
+   "frames": 8,
+   "fps": 11.5,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "dirs": [
+    "E"
+   ]
+  }
+ }
+}

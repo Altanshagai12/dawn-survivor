@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TEN_MINUTES_BALANCE, SPAWN_SESSIONS } from '../src/config/balance.js';
-import { BOSS_ATLASES, ENEMY_ATLASES, STATIC_ASSETS } from '../src/config/assets.js';
+import { CREATURE_ART, STATIC_ASSETS } from '../src/config/assets.js';
 import { BOSSES, ENEMIES, RUN_SECONDS } from '../src/data/enemies.js';
 import { BASE_HERO_SPEED, HEROES } from '../src/data/heroes.js';
 import {
@@ -95,7 +95,8 @@ test('contact enemies remain kiteable while the player is firing', () => {
 });
 
 test('content mappings use only the approved enemies and bosses', () => {
-  assert.deepEqual(Object.keys(ENEMY_ATLASES), Object.keys(ENEMIES));
-  assert.deepEqual(Object.keys(BOSS_ATLASES), Object.keys(BOSSES));
+  const ids = (boss) => Object.values(CREATURE_ART).filter((art) => art.boss === boss).map((art) => art.id);
+  assert.deepEqual(ids(false), Object.keys(ENEMIES));
+  assert.deepEqual(ids(true), Object.keys(BOSSES));
   assert.match(STATIC_ASSETS.map, /night-soil-calm-v5-4k\.webp$/);
 });

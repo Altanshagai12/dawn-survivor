@@ -1,4 +1,3 @@
-import { HERO_ATLASES } from '../config/assets.js?build=20261207n';
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 
 export function dashCooldownState(now, nextDashAt, cooldownSeconds) {
@@ -60,9 +59,10 @@ export class CharacterAbilitySystem {
 
   spawnClone() {
     const config = TEN_MINUTES_BALANCE.player.hina;
-    const atlas = HERO_ATLASES.hina;
-    const clone = this.scene.add.sprite(this.scene.player.x, this.scene.player.y, atlas.key, this.scene.player.frame?.name ?? 24)
-      .setDepth(23).setScale(this.scene.player.scaleX).setAlpha(.58)
+    // The clone is a still shadow of Hina's pose at the moment she dashed.
+    const { player } = this.scene;
+    const clone = this.scene.add.sprite(player.x, player.y, player.texture?.key, player.frame?.name)
+      .setDepth(23).setScale(player.scaleX).setFlipX(player.flipX).setAlpha(.58)
       .setTint(0xaa70ff);
     clone.expiresAt = this.scene.time.now + config.cloneDuration * 1000;
     clone.nextAttackAt = this.scene.time.now + 120;

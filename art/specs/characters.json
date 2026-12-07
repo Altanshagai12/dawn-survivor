@@ -11,27 +11,27 @@
     "run": [
       "it is a RUN CYCLE: the hero runs in place and the body bobs exactly like the mannequin",
       "both arms stay forward at chest height with the hands together as if gripping a weapon, but the hands are EMPTY (no weapon at all; the game draws the gun separately)",
-      "the scarf ends, hair and coat tails trail behind and swing with natural follow-through that lags the body, changing smoothly frame to frame"
+      "{cloth} trail behind and swing with natural follow-through that lags the body, changing smoothly frame to frame"
     ],
     "idle": [
       "it is a seamless IDLE loop: the hero stands ready and breathes; the chest rises and falls gently and the shoulders lift slightly; frame 8 flows back into frame 1",
       "both hands are together at waist height as if holding a weapon ready, but EMPTY (no weapon at all; the game draws the gun separately)",
-      "the scarf ends, hair and coat hem stir gently in a light breeze; every change is subtle and nothing jumps"
+      "{cloth} stir gently in a light breeze; every change is subtle and nothing jumps"
     ],
     "hurt": [
       "it is a HIT REACTION: in frames 1-2 the hero is struck in the chest and flinches backward, head snapping back, eyes squeezed shut, teeth gritted; frames 3-8 recover step by step to a steady ready stance",
       "the hands stay together as if gripping a weapon, but EMPTY (no weapon at all; the game draws the gun separately)",
-      "the scarf, hair and coat whip forward from the impact in frames 1-3 and settle afterwards"
+      "{cloth} whip forward from the impact in frames 1-3 and settle afterwards"
     ],
     "death": [
       "it is a DEATH: in frame 1 the hero is hit and recoils; in frames 2-4 the knees buckle and the hero sinks to the knees as the arms go limp; in frames 5-6 the hero topples forward; in frames 7-8 the hero lies face down on the ground, motionless",
       "the hands are EMPTY in every frame (the weapon has been dropped)",
       "the mannequin is drawn smaller here so the fallen body fits: draw the hero at the same smaller size as the mannequin and keep every part of the body inside its own cell",
-      "the scarf and coat fall with the body and come to rest on the ground; the eyes are closed from frame 4 on"
+      "{cloth} fall with the body and come to rest on the ground; the eyes are closed from frame 4 on"
     ],
     "victory": [
-      "it is a VICTORY moment: in frame 1 the hero stands ready; then the right arm lowers so the right hand hangs relaxed at the side (empty; the game draws the gun in that hand); the left hand rises and sweeps the hair back with a confident half smile; the hero ends with the left hand resting on the hip",
-      "the scarf and coat settle with gentle follow-through"
+      "it is a VICTORY moment: in frame 1 the hero stands ready; then the right arm lowers so the right hand hangs relaxed at the side (empty; the game draws the gun in that hand); {victory}; the hero ends with the left hand resting on the hip",
+      "{cloth} settle with gentle follow-through"
     ]
   },
   "characters": {
@@ -50,7 +50,259 @@
       "handSkipHue": [
         150,
         200
+      ],
+      "kind": "hero",
+      "cloth": "the scarf ends, hair and coat tails",
+      "victory": "the left hand rises and sweeps the hair back with a confident half smile"
+    },
+    "diamond": {
+      "kind": "hero",
+      "design": "art/refs/diamond-design.webp",
+      "portrait": "assets/portraits/varka-anchor.webp",
+      "legacy": {
+        "file": "assets/sprites/heroes/weaponless/diamond-atlas.webp",
+        "frame": [
+          222,
+          148
+        ]
+      },
+      "look": "a sturdy, strong young woman; long dark-brown hair tied in one thick braid with a red band, amber eyes, a black cloth mask over her nose and mouth, a short crimson winter coat with thick white fur trim on the collar, cuffs and hem, a brown leather harness with a bandolier of red shotgun shells across the chest, dark plated knee guards, heavy black boots with gold buckles",
+      "style": "premium anime game sprite, crisp clean linework, rich cel shading with soft rim light",
+      "anims": [
+        "run",
+        "idle",
+        "hurt",
+        "death",
+        "victory"
+      ],
+      "handSkipHue": null,
+      "cloth": "the long braid and the fur-trimmed coat tails",
+      "victory": "the left hand rises, tugs the mask straight with a tough look and flicks the braid back over her shoulder",
+      "anchor": "art/refs/diamond-anchor.webp"
+    },
+    "scarlett": {
+      "kind": "hero",
+      "design": "art/refs/scarlett-design.webp",
+      "portrait": "assets/portraits/sola-anchor.webp",
+      "legacy": {
+        "file": "assets/sprites/heroes/weaponless/scarlett-atlas.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "a fiery young woman; very long wild flowing orange-red hair, brass goggles pushed up on her head, amber eyes, a black corset top and black bare-shoulder outfit, a ragged orange-red skirt whose hem looks like licking flames, a brass fuel-tank backpack with glowing orange glass canisters and a coiled hose clipped at her hip, black thigh-high boots with gold trim",
+      "style": "premium anime game sprite, crisp clean linework, rich cel shading with soft rim light",
+      "anims": [
+        "run",
+        "idle",
+        "hurt",
+        "death",
+        "victory"
+      ],
+      "handSkipHue": null,
+      "cloth": "the long wild hair and the flame-ragged skirt",
+      "victory": "the left hand rises and pushes the goggles up on her head with a fierce grin, flipping her wild hair back",
+      "anchor": "art/refs/scarlett-anchor.webp"
+    },
+    "hina": {
+      "kind": "hero",
+      "design": "art/refs/hina-design.webp",
+      "portrait": "assets/portraits/kage-anchor.webp",
+      "legacy": {
+        "file": "assets/sprites/heroes/weaponless/hina-atlas.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "a small quiet ninja girl; a deep purple-black hood that shadows her face, glowing violet eyes, a black mask over her nose and mouth, a long tattered dark violet cloak, a fitted black ninja outfit with violet trim and dark plated armour on arms and shins, a quiver of short crossbow bolts at her hip, black armoured boots; faint violet smoke curls from the cloak edges",
+      "style": "premium anime game sprite, crisp clean linework, rich cel shading with soft rim light",
+      "anims": [
+        "run",
+        "idle",
+        "hurt",
+        "death",
+        "victory"
+      ],
+      "handSkipHue": null,
+      "cloth": "the long tattered cloak and its smoke wisps",
+      "victory": "the left hand rises and tugs the hood forward a little while her violet eyes narrow with a quiet smile behind the mask",
+      "anchor": "art/refs/hina-anchor.webp"
+    },
+    "tentacle": {
+      "kind": "creature",
+      "design": "art/refs/tentacle-design.webp",
+      "designFrom": "art/refs/creature-style.webp",
+      "legacy": {
+        "file": "assets/sprites/enemies/enemy-creeper-move-8dir-6f-atlas.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "a small round crawler the size of a dog: a dark indigo armoured shell covered in bone-coloured spikes, two glowing cyan eyes, six curved bone-tipped claw legs",
+      "style": "premium anime game art, crisp clean linework, rich cel shading with soft cold rim light",
+      "anims": [
+        "move",
+        "attack",
+        "death"
+      ],
+      "rig": "crawler",
+      "animLines": {
+        "move": [
+          "it is a seamless SCUTTLE loop: the crawler runs on its six claw legs in a tripod gait exactly like the stand-in (three legs on the ground while the other three swing forward), the shell bobs slightly; frame 8 flows back into frame 1"
+        ],
+        "attack": [
+          "it is a LUNGE: frames 1-2 it crouches back, frames 3-4 it rears up with the front claws raised high, frames 5-6 it lunges forward and slams the front claws down, frames 7-8 it settles back into its stance"
+        ],
+        "death": [
+          "it is a DEATH: in frame 1 it is hit and recoils; in frames 2-4 the legs give way and splay out flat as the shell drops onto the ground and the eyes go dark; in frames 5-8 the body crumbles into dark ash and flakes with a few fading cyan sparks, smaller each frame, until only a small pile of ash is left"
+        ]
+      },
+      "figurePx": 130,
+      "anchor": "art/refs/tentacle-anchor.webp"
+    },
+    "boomer": {
+      "kind": "creature",
+      "design": "art/refs/boomer-design.webp",
+      "legacy": {
+        "file": "assets/sprites/enemies/enemy-bomber-move-8dir-6f-atlas-clean.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "a round armoured living bomb the size of a large dog: a ball of dark slate stone plates with carved seams, glowing purple crystals studding the shell, two glowing cyan eyes in a slit, four very short stubby legs underneath; the purple crystals pulse as if about to burst",
+      "style": "premium anime game art, crisp clean linework, rich cel shading with soft cold rim light",
+      "anims": [
+        "move",
+        "ignite",
+        "death"
+      ],
+      "rig": "bomb",
+      "animLines": {
+        "move": [
+          "it is a seamless HOP-WADDLE loop: the armoured ball hops forward twice per loop on its very short stubby legs exactly like the stand-in, squashing slightly as it lands and rising on each hop; the legs stay mostly hidden under the shell; frame 8 flows back into frame 1"
+        ],
+        "ignite": [
+          "it is an IGNITION just before it explodes, and it does not move: the ball swells a little larger every frame exactly like the stand-in and trembles; the purple crystals and the seams between its stone plates glow brighter and brighter with violet-white light and the eyes flare wide; in frame 8 it is swollen and blazing, about to burst"
+        ],
+        "death": [
+          "it is a DEATH BURST: in frame 1 it is hit and flinches; in frames 2-3 it swells and cracks with bright violet light; in frame 4 it bursts apart in a violet flash; in frames 4-8 the broken shell pieces and crystals fly apart and fall exactly where the stand-in's grey balls are, smaller and fainter each frame, with violet sparks and thin smoke"
+        ]
+      },
+      "figurePx": 140,
+      "anchor": "art/refs/boomer-anchor.webp"
+    },
+    "eye": {
+      "kind": "creature",
+      "design": "art/refs/eye-design.webp",
+      "legacy": {
+        "file": "assets/sprites/enemies/enemy-spitter-move-8dir-6f-atlas-clean.webp",
+        "frame": [
+          181,
+          182
+        ]
+      },
+      "look": "a floating spitter: a smooth dark blue-black blob head with a ridge on top and two small curved horns, two large glowing cyan eyes, a small mouth that can open to spit, and six long dangling tentacles beneath; it floats a little above the ground",
+      "style": "premium anime game art, crisp clean linework, rich cel shading with soft cold rim light",
+      "anims": [
+        "move",
+        "attack",
+        "death"
+      ],
+      "rig": "floater",
+      "animLines": {
+        "move": [
+          "it is a seamless FLOAT loop: the creature hovers above the ground (the ground ellipse is its shadow), bobbing gently up and down exactly like the stand-in, its six tentacles trailing behind with a smooth travelling ripple; frame 8 flows back into frame 1"
+        ],
+        "attack": [
+          "it is a SPIT attack: in frames 1-3 it draws back and swells, inhaling; in frame 4 it lurches forward and opens its small mouth wide; in frames 5-7 a glowing cyan-violet glob of spit flies out of the mouth exactly where the stand-in's small lilac ball is while the body recoils; in frame 8 it settles back into its hover"
+        ],
+        "death": [
+          "it is a DEATH: in frame 1 it is hit and jolts; in frames 2-4 it sinks to the ground as it deflates and its tentacles go limp; in frames 5-8 it melts into a dark spreading puddle with a few cyan glints, the eyes fading out"
+        ]
+      },
+      "figurePx": 150,
+      "anchor": "art/refs/eye-anchor.webp",
+      "bodyOnly": [
+        "attack"
       ]
+    },
+    "elder": {
+      "kind": "creature",
+      "design": "art/refs/elder-design.webp",
+      "boss": true,
+      "legacy": {
+        "file": "assets/sprites/bosses/boss-eclipse-mother-move-8dir-6f-atlas-isolated.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "the Elder, a huge towering winged wraith boss: a horned skull-like head with glowing violet eyes, tattered black and violet feathered robes, a swirling black-hole void in its chest ringed with violet light, two large tattered bat-like wings, long clawed arms, and a lower body that dissolves into dark violet wisps; it floats above the ground",
+      "style": "premium anime game art, crisp clean linework, rich cel shading with soft cold rim light",
+      "anims": [
+        "move",
+        "attack",
+        "intro",
+        "death"
+      ],
+      "rig": "wraith",
+      "animLines": {
+        "move": [
+          "it is a seamless HOVER loop: the Elder floats above the ground (the ground ellipse is its shadow), rising and sinking gently exactly like the stand-in, its great wings beating slowly once per loop, its tattered robe and the dark wisps of its lower body trailing and swaying; frame 8 flows back into frame 1"
+        ],
+        "attack": [
+          "it is a CLAW SLASH with its right arm (the blue arm): in frames 1-3 it rears back and raises the right claw high with the wings flared; in frames 4-5 it slashes down and across in front of itself, leaning in, with a violet trail following the claw; in frames 6-8 it recovers to its hover"
+        ],
+        "intro": [
+          "it is an ENTRANCE ROAR: in frame 1 it is hunched low with its wings wrapped around itself; in frames 2-4 it rises and spreads its wings and arms wide; in frame 5 it throws its head back and roars; in frame 6 it roars at the viewer as the void in its chest flares; in frames 7-8 it settles into its hover"
+        ],
+        "death": [
+          "it is a DEATH: in frame 1 it is struck and recoils with its head thrown back; in frames 2-4 its wings droop and crumple as it sinks; in frames 5-8 its body breaks apart into dark violet wisps and feathers that are pulled into the collapsing void in its chest, smaller each frame, until only a fading wisp is left"
+        ]
+      },
+      "figurePx": 300,
+      "anchor": "art/refs/elder-anchor.webp"
+    },
+    "shub": {
+      "kind": "creature",
+      "design": "art/refs/shub-design.webp",
+      "boss": true,
+      "legacy": {
+        "file": "assets/sprites/bosses/boss-hollow-stag-move-8dir-6f-atlas-isolated.webp",
+        "frame": [
+          181,
+          181
+        ]
+      },
+      "look": "Shub, a huge skeletal stag boss larger than a horse: black bone armour plates over a gaunt body, a skull face with glowing pale-blue eyes, enormous branching antlers, glowing cold-blue cracks along the ribs, cold blue flame wisps trailing from its spine and legs, long legs with cloven hooves",
+      "style": "premium anime game art, crisp clean linework, rich cel shading with soft cold rim light",
+      "anims": [
+        "move",
+        "windup",
+        "intro",
+        "death"
+      ],
+      "rig": "quadruped",
+      "animLines": {
+        "move": [
+          "it is a seamless GALLOP loop of a real deer: the legs move in a rotary gallop exactly like the stand-in (the hind legs push off, then the front legs reach far forward), the back flexes and the body rocks, the head bobs slightly; cold blue flame streams back from its spine; frame 8 flows back into frame 1"
+        ],
+        "windup": [
+          "it is a CHARGE WIND-UP and it does not move forward: in frames 1-3 it lowers its head until the huge antlers point straight forward; in frames 3-6 it scrapes the ground twice with its right front hoof (the blue front leg), kicking up dust; in frames 7-8 it crouches on its hind legs, coiled and ready to charge, the eyes blazing blue"
+        ],
+        "intro": [
+          "it is a REAR-UP and ROAR and it does not move forward: in frame 1 it stands; in frames 2-5 it rears up on its hind legs with its front hooves kicking in the air and roars with its head raised; in frames 6-7 it slams its front hooves down; in frame 8 it lowers its antlers forward, ready to charge"
+        ],
+        "death": [
+          "it is a DEATH: in frame 1 it is hit and throws its head up; in frames 2-3 its front legs buckle and it drops onto its chest; in frame 4 its hind legs fold and it lies down; in frames 5-6 its head sinks to the ground and the blue glow dims; in frames 7-8 its bones crumble into dark fragments and fading blue embers, smaller each frame"
+        ]
+      },
+      "figurePx": 320,
+      "anchor": "art/refs/shub-anchor.webp"
     }
   }
 }

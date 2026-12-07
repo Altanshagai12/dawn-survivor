@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   DAMAGE_SOURCE, EnemySystem, PLAYER_INVULNERABILITY_BLINK_MS, PLAYER_INVULNERABILITY_MS,
-} from '../src/game/EnemySystem.js?build=20261207n';
+} from '../src/game/EnemySystem.js?build=20261207p';
 import { WEAPON_SKIN_ALPHA } from '../src/game/SkinPresentation.js';
 
 function makeAlphaNode(alpha) {

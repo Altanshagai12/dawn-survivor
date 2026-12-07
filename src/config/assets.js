@@ -28,24 +28,22 @@ export const WEAPONLESS_HERO_ATLASES = Object.fromEntries(
 // trimmed atlas, its Phaser frame data and a manifest with the animations and the
 // weapon hand of every frame. These heroes always carry a separately drawn gun.
 const CHARACTER_BUILD = '20261207n';
-export const CHARACTER_ART = Object.freeze(Object.fromEntries(['shana'].map((id) => [id, Object.freeze({
-  key: `hero-${id}-art`,
-  manifestKey: `hero-${id}-art-manifest`,
+const characterFiles = (prefix, id) => ({
+  key: `${prefix}-${id}-art`,
+  manifestKey: `${prefix}-${id}-art-manifest`,
   atlas: `${base}/characters/${id}/atlas.webp?build=${CHARACTER_BUILD}`,
   json: `${base}/characters/${id}/atlas.json?build=${CHARACTER_BUILD}`,
   manifest: `${base}/characters/${id}/manifest.json?build=${CHARACTER_BUILD}`,
-})])));
+});
+export const CHARACTER_ART = Object.freeze(Object.fromEntries(['shana', 'diamond', 'scarlett', 'hina']
+  .map((id) => [id, Object.freeze(characterFiles('hero', id))])));
 
-export const ENEMY_ATLASES = {
-  tentacle: { key: 'enemy-tentacle', file: `${base}/sprites/enemies/enemy-creeper-move-8dir-6f-atlas.webp`, frameWidth: 181, frameHeight: 181 },
-  boomer: { key: 'enemy-boomer', file: `${base}/sprites/enemies/enemy-bomber-move-8dir-6f-atlas-clean.webp`, frameWidth: 181, frameHeight: 181 },
-  eye: { key: 'enemy-eye', file: `${base}/sprites/enemies/enemy-spitter-move-8dir-6f-atlas-clean.webp`, frameWidth: 181, frameHeight: 182 },
-};
-
-export const BOSS_ATLASES = {
-  elder: { key: 'boss-elder', file: `${base}/sprites/bosses/boss-eclipse-mother-move-8dir-6f-atlas-isolated.webp`, frameWidth: 181, frameHeight: 181 },
-  shub: { key: 'boss-shub', file: `${base}/sprites/bosses/boss-hollow-stag-move-8dir-6f-atlas-isolated.webp`, frameWidth: 181, frameHeight: 181 },
-};
+// Enemies and bosses drawn with the same pipeline. `figure` is the drawn body's
+// height in world pixels: the same as the old art, so every fight reads as before.
+// Enemies load with the run; a boss loads in the background shortly before it comes.
+export const CREATURE_ART = Object.freeze(Object.fromEntries([
+  ['tentacle', 42.4], ['boomer', 48], ['eye', 50.2], ['elder', 108.7, true], ['shub', 117.6, true],
+].map(([id, figure, boss = false]) => [id, Object.freeze({ ...characterFiles('creature', id), id, figure, boss })])));
 
 export const STATIC_ASSETS = {
   map: `${base}/map/night-soil-calm-v5-4k.webp`,

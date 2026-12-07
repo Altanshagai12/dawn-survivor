@@ -1,0 +1,715 @@
+{
+ "version": 1,
+ "id": "hina",
+ "frameWidth": 352,
+ "frameHeight": 259,
+ "baseline": 249,
+ "anims": {
+  "run": {
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "idle": {
+   "frames": 8,
+   "fps": 7,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "hurt": {
+   "frames": 8,
+   "fps": 22,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "dirs": [
+    "E"
+   ]
+  },
+  "victory": {
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "dirs": [
+    "S"
+   ]
+  }
+ },
+ "hands": {
+  "death-E-0": [
+   178,
+   76,
+   "grip"
+  ],
+  "death-E-1": null,
+  "death-E-2": null,
+  "death-E-3": null,
+  "death-E-4": null,
+  "death-E-5": null,
+  "death-E-6": null,
+  "death-E-7": null,
+  "hurt-E-0": [
+   271,
+   92,
+   "grip"
+  ],
+  "hurt-E-1": [
+   274,
+   82,
+   "grip"
+  ],
+  "hurt-E-2": [
+   251,
+   99,
+   "grip"
+  ],
+  "hurt-E-3": [
+   234,
+   86,
+   "grip"
+  ],
+  "hurt-E-4": [
+   247,
+   90,
+   "grip"
+  ],
+  "hurt-E-5": [
+   233,
+   103,
+   "grip"
+  ],
+  "hurt-E-6": [
+   208,
+   99,
+   "grip"
+  ],
+  "hurt-E-7": [
+   208,
+   99,
+   "grip"
+  ],
+  "hurt-N-0": [
+   176,
+   55,
+   "grip"
+  ],
+  "hurt-N-1": [
+   176,
+   57,
+   "grip"
+  ],
+  "hurt-N-2": [
+   176,
+   58,
+   "grip"
+  ],
+  "hurt-N-3": [
+   176,
+   60,
+   "grip"
+  ],
+  "hurt-N-4": [
+   176,
+   63,
+   "grip"
+  ],
+  "hurt-N-5": [
+   176,
+   65,
+   "grip"
+  ],
+  "hurt-N-6": [
+   176,
+   65,
+   "grip"
+  ],
+  "hurt-N-7": [
+   176,
+   65,
+   "grip"
+  ],
+  "hurt-NE-0": [
+   268,
+   71,
+   "grip"
+  ],
+  "hurt-NE-1": [
+   263,
+   74,
+   "grip"
+  ],
+  "hurt-NE-2": [
+   249,
+   78,
+   "grip"
+  ],
+  "hurt-NE-3": [
+   211,
+   79,
+   "grip"
+  ],
+  "hurt-NE-4": [
+   213,
+   82,
+   "grip"
+  ],
+  "hurt-NE-5": [
+   211,
+   87,
+   "grip"
+  ],
+  "hurt-NE-6": [
+   211,
+   85,
+   "grip"
+  ],
+  "hurt-NE-7": [
+   211,
+   81,
+   "grip"
+  ],
+  "hurt-S-0": [
+   176,
+   107,
+   "grip"
+  ],
+  "hurt-S-1": [
+   176,
+   115,
+   "grip"
+  ],
+  "hurt-S-2": [
+   176,
+   127,
+   "grip"
+  ],
+  "hurt-S-3": [
+   176,
+   131,
+   "grip"
+  ],
+  "hurt-S-4": [
+   176,
+   132,
+   "grip"
+  ],
+  "hurt-S-5": [
+   176,
+   134,
+   "grip"
+  ],
+  "hurt-S-6": [
+   176,
+   134,
+   "grip"
+  ],
+  "hurt-S-7": [
+   176,
+   134,
+   "grip"
+  ],
+  "hurt-SE-0": [
+   281,
+   98,
+   "grip"
+  ],
+  "hurt-SE-1": [
+   284,
+   80,
+   "grip"
+  ],
+  "hurt-SE-2": [
+   278,
+   122,
+   "grip"
+  ],
+  "hurt-SE-3": [
+   223,
+   94,
+   "grip"
+  ],
+  "hurt-SE-4": [
+   221,
+   97,
+   "grip"
+  ],
+  "hurt-SE-5": [
+   226,
+   99,
+   "grip"
+  ],
+  "hurt-SE-6": [
+   225,
+   101,
+   "grip"
+  ],
+  "hurt-SE-7": [
+   224,
+   103,
+   "grip"
+  ],
+  "idle-E-0": [
+   219,
+   102,
+   "grip"
+  ],
+  "idle-E-1": [
+   218,
+   101,
+   "grip"
+  ],
+  "idle-E-2": [
+   222,
+   101,
+   "grip"
+  ],
+  "idle-E-3": [
+   223,
+   101,
+   "grip"
+  ],
+  "idle-E-4": [
+   219,
+   102,
+   "grip"
+  ],
+  "idle-E-5": [
+   218,
+   101,
+   "grip"
+  ],
+  "idle-E-6": [
+   222,
+   101,
+   "grip"
+  ],
+  "idle-E-7": [
+   223,
+   101,
+   "grip"
+  ],
+  "idle-N-0": [
+   176,
+   65,
+   "grip"
+  ],
+  "idle-N-1": [
+   176,
+   65,
+   "grip"
+  ],
+  "idle-N-2": [
+   176,
+   64,
+   "grip"
+  ],
+  "idle-N-3": [
+   176,
+   63,
+   "grip"
+  ],
+  "idle-N-4": [
+   176,
+   62,
+   "grip"
+  ],
+  "idle-N-5": [
+   176,
+   63,
+   "grip"
+  ],
+  "idle-N-6": [
+   176,
+   64,
+   "grip"
+  ],
+  "idle-N-7": [
+   176,
+   65,
+   "grip"
+  ],
+  "idle-NE-0": [
+   215,
+   95,
+   "grip"
+  ],
+  "idle-NE-1": [
+   194,
+   65,
+   "grip"
+  ],
+  "idle-NE-2": [
+   202,
+   60,
+   "grip"
+  ],
+  "idle-NE-3": [
+   203,
+   59,
+   "grip"
+  ],
+  "idle-NE-4": [
+   213,
+   92,
+   "grip"
+  ],
+  "idle-NE-5": [
+   205,
+   59,
+   "grip"
+  ],
+  "idle-NE-6": [
+   204,
+   62,
+   "grip"
+  ],
+  "idle-NE-7": [
+   215,
+   94,
+   "grip"
+  ],
+  "idle-S-0": [
+   176,
+   134,
+   "grip"
+  ],
+  "idle-S-1": [
+   176,
+   134,
+   "grip"
+  ],
+  "idle-S-2": [
+   176,
+   133,
+   "grip"
+  ],
+  "idle-S-3": [
+   176,
+   133,
+   "grip"
+  ],
+  "idle-S-4": [
+   176,
+   133,
+   "grip"
+  ],
+  "idle-S-5": [
+   176,
+   133,
+   "grip"
+  ],
+  "idle-S-6": [
+   176,
+   133,
+   "grip"
+  ],
+  "idle-S-7": [
+   176,
+   134,
+   "grip"
+  ],
+  "idle-SE-0": [
+   229,
+   107,
+   "grip"
+  ],
+  "idle-SE-1": [
+   230,
+   107,
+   "grip"
+  ],
+  "idle-SE-2": [
+   228,
+   106,
+   "grip"
+  ],
+  "idle-SE-3": [
+   230,
+   107,
+   "grip"
+  ],
+  "idle-SE-4": [
+   229,
+   107,
+   "grip"
+  ],
+  "idle-SE-5": [
+   227,
+   107,
+   "grip"
+  ],
+  "idle-SE-6": [
+   226,
+   106,
+   "grip"
+  ],
+  "idle-SE-7": [
+   226,
+   107,
+   "grip"
+  ],
+  "run-E-0": [
+   232,
+   112,
+   "grip"
+  ],
+  "run-E-1": [
+   232,
+   109,
+   "grip"
+  ],
+  "run-E-2": [
+   232,
+   107,
+   "grip"
+  ],
+  "run-E-3": [
+   228,
+   108,
+   "grip"
+  ],
+  "run-E-4": [
+   232,
+   113,
+   "grip"
+  ],
+  "run-E-5": [
+   231,
+   122,
+   "grip"
+  ],
+  "run-E-6": [
+   231,
+   119,
+   "grip"
+  ],
+  "run-E-7": [
+   228,
+   109,
+   "grip"
+  ],
+  "run-N-0": [
+   176,
+   76,
+   "grip"
+  ],
+  "run-N-1": [
+   176,
+   66,
+   "grip"
+  ],
+  "run-N-2": [
+   176,
+   54,
+   "grip"
+  ],
+  "run-N-3": [
+   176,
+   50,
+   "grip"
+  ],
+  "run-N-4": [
+   176,
+   70,
+   "grip"
+  ],
+  "run-N-5": [
+   176,
+   66,
+   "grip"
+  ],
+  "run-N-6": [
+   176,
+   54,
+   "grip"
+  ],
+  "run-N-7": [
+   176,
+   50,
+   "grip"
+  ],
+  "run-NE-0": [
+   240,
+   94,
+   "grip"
+  ],
+  "run-NE-1": [
+   241,
+   91,
+   "grip"
+  ],
+  "run-NE-2": [
+   240,
+   84,
+   "grip"
+  ],
+  "run-NE-3": [
+   221,
+   50,
+   "grip"
+  ],
+  "run-NE-4": [
+   241,
+   95,
+   "grip"
+  ],
+  "run-NE-5": [
+   241,
+   106,
+   "grip"
+  ],
+  "run-NE-6": [
+   241,
+   89,
+   "grip"
+  ],
+  "run-NE-7": [
+   239,
+   95,
+   "grip"
+  ],
+  "run-S-0": [
+   176,
+   130,
+   "grip"
+  ],
+  "run-S-1": [
+   176,
+   160,
+   "grip"
+  ],
+  "run-S-2": [
+   176,
+   158,
+   "grip"
+  ],
+  "run-S-3": [
+   176,
+   132,
+   "grip"
+  ],
+  "run-S-4": [
+   176,
+   130,
+   "grip"
+  ],
+  "run-S-5": [
+   176,
+   160,
+   "grip"
+  ],
+  "run-S-6": [
+   176,
+   151,
+   "grip"
+  ],
+  "run-S-7": [
+   176,
+   132,
+   "grip"
+  ],
+  "run-SE-0": [
+   221,
+   105,
+   "grip"
+  ],
+  "run-SE-1": [
+   197,
+   157,
+   "grip"
+  ],
+  "run-SE-2": [
+   207,
+   164,
+   "grip"
+  ],
+  "run-SE-3": [
+   219,
+   122,
+   "grip"
+  ],
+  "run-SE-4": [
+   207,
+   116,
+   "grip"
+  ],
+  "run-SE-5": [
+   193,
+   172,
+   "grip"
+  ],
+  "run-SE-6": [
+   218,
+   126,
+   "grip"
+  ],
+  "run-SE-7": [
+   219,
+   107,
+   "grip"
+  ],
+  "victory-S-0": [
+   176,
+   134,
+   "grip"
+  ],
+  "victory-S-1": [
+   152,
+   136,
+   "right"
+  ],
+  "victory-S-2": [
+   139,
+   148,
+   "right"
+  ],
+  "victory-S-3": [
+   139,
+   148,
+   "right"
+  ],
+  "victory-S-4": [
+   139,
+   148,
+   "right"
+  ],
+  "victory-S-5": [
+   139,
+   148,
+   "right"
+  ],
+  "victory-S-6": [
+   139,
+   148,
+   "right"
+  ],
+  "victory-S-7": [
+   139,
+   146,
+   "right"
+  ]
+ }
+}

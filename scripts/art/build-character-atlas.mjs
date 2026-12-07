@@ -23,7 +23,7 @@ const BASELINE_RATIO = 174 / 181;
 const WIDTH_RATIO = 1.36;                       // room for the fallen body
 const MAX_SHIFT = 60, WARN_SHIFT = 40, WOBBLE = 8, SNAP = 14, HAND_ROWS = 18, FIST = 5, ATLAS_WIDTH = 2048, PAD = 2;
 
-const median = (values) => {
+export const median = (values) => {
   const s = [...values].sort((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
@@ -159,11 +159,11 @@ async function placeFrame(sh, fr, i, size) {
   return { name: `${sh.anim}-${sh.dir}-${i}`, img, w, h, sx, sy, hand, notes };
 }
 
-function pack(frames) {
+export function pack(frames, width = ATLAS_WIDTH) {
   const order = [...frames].sort((a, b) => b.h - a.h);
   let x = PAD, y = PAD, row = 0;
   for (const f of order) {
-    if (x + f.w + PAD > ATLAS_WIDTH) { x = PAD; y += row + PAD; row = 0; }
+    if (x + f.w + PAD > width) { x = PAD; y += row + PAD; row = 0; }
     f.ax = x; f.ay = y; x += f.w + PAD; row = Math.max(row, f.h);
   }
   const height = Math.ceil((y + row + PAD) / 4) * 4;

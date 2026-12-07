@@ -27,7 +27,9 @@ const cellOf = (x, y) => Math.min(GRID.rows - 1, Math.floor(y / GRID.cell[1])) *
   + Math.min(GRID.cols - 1, Math.floor(x / GRID.cell[0]));
 
 // Returns, per frame, the pixel owner map and simple measurements in sheet pixels.
-export function splitFrames({ data, width, height }) {
+// bodyOnly keeps just the biggest piece of each frame: for an attack whose missile
+// the game draws itself, a drawn glob would double it (and can drift into the next cell).
+export function splitFrames({ data, width, height }, { bodyOnly = false } = {}) {
   const n = width * height;
   const label = new Int32Array(n).fill(-1);
   const pieces = [];
@@ -48,12 +50,14 @@ export function splitFrames({ data, width, height }) {
       }
     }
     const best = cells.indexOf(Math.max(...cells));
-    pieces.push({ area, cell: cells[best] / area >= OWN_WHOLE ? best : -1 });
+    pieces.push({ area, home: best, cell: cells[best] / area >= OWN_WHOLE ? best : -1 });
   }
+  const body = new Map();
+  for (const piece of pieces) if (!body.has(piece.home) || body.get(piece.home).area < piece.area) body.set(piece.home, piece);
   const owner = new Int8Array(n).fill(-1);
   for (let p = 0; p < n; p++) {
     const piece = pieces[label[p]];
-    if (!piece || piece.area < SPECK) continue;
+    if (!piece || piece.area < SPECK || (bodyOnly && body.get(piece.home) !== piece)) continue;
     owner[p] = piece.cell >= 0 ? piece.cell : cellOf(p % width, Math.floor(p / width));
   }
   return Array.from({ length: GRID.cols * GRID.rows }, (_, f) => measureFrame(data, width, height, owner, f));

@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "id": "tentacle",
+ "kind": "creature",
+ "frameWidth": 252,
+ "frameHeight": 200,
+ "baseline": 156,
+ "figureHeight": 131,
+ "anims": {
+  "move": {
+   "frames": 8,
+   "fps": 14,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "attack": {
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "dirs": [
+    "E"
+   ]
+  }
+ }
+}

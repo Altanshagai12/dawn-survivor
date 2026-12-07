@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "id": "eye",
+ "kind": "creature",
+ "frameWidth": 140,
+ "frameHeight": 202,
+ "baseline": 161,
+ "figureHeight": 151,
+ "anims": {
+  "move": {
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "attack": {
+   "frames": 8,
+   "fps": 14,
+   "loop": false,
+   "dirs": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S"
+   ]
+  },
+  "death": {
+   "frames": 8,
+   "fps": 10,
+   "loop": false,
+   "dirs": [
+    "E"
+   ]
+  }
+ }
+}

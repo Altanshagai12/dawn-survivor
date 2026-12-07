@@ -1,14 +1,14 @@
-import { BOSS_ATLASES, CHARACTER_ART, ENEMY_ATLASES, HERO_ATLASES, STATIC_ASSETS } from '../config/assets.js?build=20261207n';
+import { CHARACTER_ART, HERO_ATLASES, STATIC_ASSETS } from '../config/assets.js?build=20261207p';
 import { createDirectionalAnimations } from './animations.js?build=20260828g';
 
-// Heroes redrawn with the pose-guided art load their own atlas when a run starts.
+// Heroes, enemies and bosses redrawn with the pose-guided art load with the run.
 const LEGACY_HEROES = Object.fromEntries(Object.entries(HERO_ATLASES).filter(([id]) => !Object.hasOwn(CHARACTER_ART, id)));
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('boot'); }
 
   preload() {
-    for (const atlas of Object.values({ ...LEGACY_HEROES, ...ENEMY_ATLASES, ...BOSS_ATLASES })) {
+    for (const atlas of Object.values(LEGACY_HEROES)) {
       this.load.spritesheet(atlas.key, atlas.file, { frameWidth: atlas.frameWidth, frameHeight: atlas.frameHeight });
     }
     this.load.image('ashen-map', STATIC_ASSETS.map);
@@ -20,8 +20,6 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     Object.values(LEGACY_HEROES).forEach((atlas) => createDirectionalAnimations(this, atlas, 11));
-    Object.values(ENEMY_ATLASES).forEach((atlas) => createDirectionalAnimations(this, atlas, 9));
-    Object.values(BOSS_ATLASES).forEach((atlas) => createDirectionalAnimations(this, atlas, 8));
     for (let row = 0; row < 8; row += 1) {
       this.anims.create({
         key: `combat-vfx-${row}`,

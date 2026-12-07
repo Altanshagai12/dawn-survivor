@@ -6,7 +6,7 @@ import {
   CombatSystem, PROJECTILE_RENDER_MULTIPLIER, PROJECTILE_HIT_RADIUS_MULTIPLIER, projectileBodyGeometry, projectileBodyRadius,
   projectileCollisionRadius, projectileScale, syncProjectileVisualRotation, usesSweptProjectileCollision,
   visibleProjectileCollisionRadius,
-} from '../src/game/CombatSystem.js?build=20261207n';
+} from '../src/game/CombatSystem.js?build=20261207p';
 import { premiumProjectileScale } from '../src/game/PremiumVfxDirector.js?build=20261207n';
 import { shouldConsumeAmmo, upgradedProjectileCount } from '../src/game/WeaponMechanics.js';
 import { nextWeaponCharge } from '../src/game/PlayerFeedback.js';

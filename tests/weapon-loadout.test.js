@@ -3,11 +3,11 @@ import test from 'node:test';
 
 import { HEROES } from '../src/data/heroes.js';
 import { WEAPONS } from '../src/data/weapons.js';
-import { applySkinEntitlements, weaponSkinOptions } from '../src/data/weaponSkins.js?build=20261207n';
-import { SKIN_STORE_CATALOG } from '../src/data/skinProducts.js?build=20261207n';
+import { applySkinEntitlements, weaponSkinOptions } from '../src/data/weaponSkins.js?build=20261207p';
+import { SKIN_STORE_CATALOG } from '../src/data/skinProducts.js?build=20261207p';
 import { bindSkinSwipe, skinSwipeStep } from '../src/ui/skinSwipe.js';
-import { UIController } from '../src/ui/UIController.js?build=20261207n';
-import { WeaponLoadoutController } from '../src/ui/WeaponLoadoutController.js?build=20261207n';
+import { UIController } from '../src/ui/UIController.js?build=20261207p';
+import { WeaponLoadoutController } from '../src/ui/WeaponLoadoutController.js?build=20261207p';
 
 function element() {
   const listeners = new Map();

@@ -2,8 +2,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import {
-  BOSS_ATLASES,
-  ENEMY_ATLASES,
+  CHARACTER_ART,
+  CREATURE_ART,
   HERO_ATLASES,
   WEAPONLESS_HERO_ATLASES,
   STATIC_ASSETS,
@@ -45,8 +45,6 @@ async function assertFile(relativePath) {
 const atlases = [
   ...Object.values(HERO_ATLASES),
   ...Object.values(WEAPONLESS_HERO_ATLASES),
-  ...Object.values(ENEMY_ATLASES),
-  ...Object.values(BOSS_ATLASES),
 ];
 
 for (const atlas of atlases) {
@@ -54,6 +52,18 @@ for (const atlas of atlases) {
   const { width, height } = await imageSize(file);
   if (width !== atlas.frameWidth * 6 || height !== atlas.frameHeight * 8) {
     throw new Error(`${atlas.key}: expected 6x8 frames, received ${width}x${height}`);
+  }
+}
+
+// Pose-guided art: the texture, its frame data and manifest must agree (the frames
+// themselves are checked one by one by scripts/art/check-character-art.mjs).
+const drawn = [...Object.values(CHARACTER_ART), ...Object.values(CREATURE_ART)];
+for (const art of drawn) {
+  const { width, height } = await imageSize(await assertFile(art.atlas));
+  const frames = JSON.parse(await readFile(await assertFile(art.json), 'utf8'));
+  JSON.parse(await readFile(await assertFile(art.manifest), 'utf8'));
+  if (frames.meta?.size?.w !== width || frames.meta?.size?.h !== height) {
+    throw new Error(`${art.key}: frame data is for ${frames.meta?.size?.w}x${frames.meta?.size?.h}, texture is ${width}x${height}`);
   }
 }
 
@@ -81,4 +91,4 @@ for (const file of Object.values(WEAPON_ART)) {
   }
 }
 
-console.log(`Verified ${atlases.length} directional atlases, ${Object.keys(STATIC_ASSETS).length} static assets, and ${Object.keys(WEAPON_ART).length} weapon images.`);
+console.log(`Verified ${atlases.length} directional atlases, ${drawn.length} pose-guided atlases, ${Object.keys(STATIC_ASSETS).length} static assets, and ${Object.keys(WEAPON_ART).length} weapon images.`);
