@@ -273,7 +273,9 @@ export class UIController {
       const record = document.createElement('span');
       record.className = 'friend-row__record';
       const score = document.createElement('strong');
-      score.textContent = formatSurvivalRecord(durationMs, entry.completion_level ?? entry.metadata?.level, this.i18n.lang);
+      // The level comes from the run's own submitted metadata, which the
+      // leaderboard returns for every game; Dawn has no platform-side extras.
+      score.textContent = formatSurvivalRecord(durationMs, entry.metadata?.level, this.i18n.lang);
       record.append(score);
       row.append(identity, record);
       return row;
