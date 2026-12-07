@@ -47,7 +47,7 @@ test('the atlas-release helper recreates directional animations with fresh frame
 
 test('weapon-skin replay releases weaponless frames before textures and keeps original animations alive', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261207p');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261207r');
   const scene = animationScene();
   Object.values(HERO_ATLASES).forEach((atlas) => createDirectionalAnimations(scene, atlas));
   const originalAnimations = [...scene.animations.values()];

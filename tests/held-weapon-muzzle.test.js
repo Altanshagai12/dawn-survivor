@@ -6,10 +6,10 @@ import { HERO_ATLASES } from '../src/config/assets.js';
 import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207r';
 import { RunState } from '../src/game/RunState.js';
-import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207n';
-import { applyWeaponSkin, heldWeaponMuzzle, syncWeaponSkin } from '../src/game/SkinPresentation.js';
+import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207r';
+import { applyWeaponSkin, heldWeaponMuzzle, pastMuzzle, syncWeaponSkin } from '../src/game/SkinPresentation.js?build=20261207r';
 import { weaponMuzzleUV } from '../src/game/WeaponHandAnchors.js';
 import { presentWeaponShot } from '../src/game/WeaponPresentation.js';
 import { directionalPose } from '../src/game/animations.js';
@@ -201,4 +201,24 @@ test('flashes stay at the held mouth while faint directional accents follow actu
     assert.equal(scene.rectangles.length, 1);
     near(scene.rectangles[0].x, muzzle.x); near(scene.rectangles[0].y, muzzle.y);
   }
+});
+
+test('a trail starts only once the shot has flown past the drawn mouth', () => {
+  for (const weaponId of Object.keys(WEAPONS)) {
+    const scene = sceneFor('diamond', weaponId);
+    const angle = -.73;
+    aimPose(scene, angle);
+    const muzzle = heldWeaponMuzzle(scene, angle);
+    for (const shot of capturedShots(scene, angle)) {
+      const bullet = { x: shot.x, y: shot.y, trajectoryAngle: shot.angle };
+      assert.equal(pastMuzzle(scene, bullet), false, `${weaponId} leaves from inside the hands`);
+      const ahead = (muzzle.x - shot.x) * Math.cos(shot.angle) + (muzzle.y - shot.y) * Math.sin(shot.angle) + 1;
+      Object.assign(bullet, { x: shot.x + Math.cos(shot.angle) * ahead, y: shot.y + Math.sin(shot.angle) * ahead });
+      assert.equal(pastMuzzle(scene, bullet), true, `${weaponId} is clear one pixel past the mouth`);
+      aimPose(scene, angle + Math.PI);
+      assert.equal(pastMuzzle(scene, bullet), true, 'turning around does not stop the trail of a flying shot');
+      aimPose(scene, angle);
+    }
+  }
+  assert.equal(pastMuzzle({ player: node() }, { x: 0, y: 0 }), true, 'no gun drawn in the hand');
 });

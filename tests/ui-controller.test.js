@@ -4,7 +4,7 @@ import {
   damageSourceLabel, formatSurvivalTime, heroPassiveCopy, leaderboardDurationMs, movementCopy, savedOrDefault,
   setFreshActivation, UIController, upgradeIconHtml, upgradePathHtml,
   survivalLeaderboardEntries,
-} from '../src/ui/UIController.js?build=20261207p';
+} from '../src/ui/UIController.js?build=20261207r';
 import { WEAPONS } from '../src/data/weapons.js';
 
 function classList() {

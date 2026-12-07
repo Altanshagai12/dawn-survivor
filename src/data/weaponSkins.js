@@ -1,5 +1,5 @@
 import { normalizeSkinProfile, PREMIUM_SKINS } from './skins.js?build=20260903d';
-import { SKIN_WEAPON_IDS, weaponSkinGrant } from './skinProducts.js?build=20261207p';
+import { SKIN_WEAPON_IDS, weaponSkinGrant } from './skinProducts.js?build=20261207r';
 
 // Preferences are client-writable; paid access is restored only from the authenticated API.
 // Keep verified ownership out of serialized Usion/local storage profiles.

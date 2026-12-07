@@ -1,6 +1,7 @@
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { isBossCharging } from './EnemyKnockback.js';
-import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207n';
+import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207r';
+import { hitFlashing, settleHitFlash } from './HitFeedback.js?build=20261207q';
 
 export const PLAYER_INVULNERABILITY_MS = TEN_MINUTES_BALANCE.player.hitIFramesMs;
 export const PLAYER_INVULNERABILITY_BLINK_MS = TEN_MINUTES_BALANCE.player.hitBlinkMs;
@@ -37,6 +38,7 @@ export class EnemySystem {
     }
     this.scene.enemies.getChildren().forEach((enemy) => {
       if (!enemy?.active || enemy.dying) return;
+      settleHitFlash(enemy, now);
       this.updateStatuses(enemy, now);
       if (!enemy.active) return;
       const dx = this.scene.player.x - enemy.x;
@@ -115,7 +117,7 @@ export class EnemySystem {
       }
     }
     if (enemy.active && enemy.status.freezeUntil > now) enemy.setTint(0x8eeeff);
-    else if (enemy.active && enemy.status.burnUntil <= now) enemy.clearTint();
+    else if (enemy.active && enemy.status.burnUntil <= now && !hitFlashing(enemy, now)) enemy.clearTint();
   }
 
   updateRegular(enemy, nx, ny, distance, speed, now) {

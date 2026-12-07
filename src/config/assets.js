@@ -45,6 +45,20 @@ export const CREATURE_ART = Object.freeze(Object.fromEntries([
   ['tentacle', 42.4], ['boomer', 48], ['eye', 50.2], ['elder', 108.7, true], ['shub', 117.6, true],
 ].map(([id, figure, boss = false]) => [id, Object.freeze({ ...characterFiles('creature', id), id, figure, boss })])));
 
+// Hand-drawn animated weapon effects (scripts/art/build-fx-atlas.mjs): the plain
+// guns' muzzle flashes, projectiles, impacts and trails and the death burst ('base'),
+// and one set per premium skin, loaded only when that skin is worn.
+const FX_BUILD = '20261207r';
+const fxFiles = (id) => Object.freeze({
+  key: `fx-${id}`,
+  manifestKey: `fx-${id}-manifest`,
+  atlas: `${base}/fx/${id}/atlas.webp?build=${FX_BUILD}`,
+  json: `${base}/fx/${id}/atlas.json?build=${FX_BUILD}`,
+  manifest: `${base}/fx/${id}/manifest.json?build=${FX_BUILD}`,
+});
+export const FX_ART = Object.freeze({ base: fxFiles('base') });
+export const skinFxArt = (skinId) => fxFiles(skinId);
+
 export const STATIC_ASSETS = {
   map: `${base}/map/night-soil-calm-v5-4k.webp`,
   vfx: `${base}/fx/combat-vfx-atlas.webp`,

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { checkCharacterArt } from '../scripts/art/check-character-art.mjs';
-import { CHARACTER_ART, CREATURE_ART, WEAPON_ART } from '../src/config/assets.js';
+import { CHARACTER_ART, CREATURE_ART, FX_ART, WEAPON_ART, skinFxArt } from '../src/config/assets.js';
 import { ENEMY_ART_IDS } from '../src/game/CreatureArtLibrary.js';
 import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
@@ -18,7 +18,7 @@ import { PLAYER_DISPLAY_HEIGHT, playerHitboxGeometry } from '../src/game/PlayerH
 globalThis.Phaser = { Scene: class {}, BlendModes: { ADD: 1 }, Math: { Linear: (a, b, t) => a + (b - a) * t } };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js?build=20261207p');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261207r');
 
 const manifestOf = (id) => JSON.parse(fs.readFileSync(new URL(`../assets/characters/${id}/manifest.json`, import.meta.url)));
 const close = (a, b) => Math.abs(a - b) < 1e-9;
@@ -129,7 +129,7 @@ test('the animator runs, idles, backpedals, flinches and ends a run with the rig
   assert.equal(ended, 2);
 });
 
-test('a run loads only its hero atlas, manifest, the gun it holds and the three enemies (no boss yet)', () => {
+test('a run loads only its hero atlas, manifest, the gun it holds, the three enemies (no boss yet) and the weapon effects', () => {
   const enemies = ENEMY_ART_IDS.flatMap((enemyId) => {
     const creature = CREATURE_ART[enemyId];
     return [['atlas', creature.key, creature.atlas, creature.json], ['json', creature.manifestKey, creature.manifest]];
@@ -147,10 +147,13 @@ test('a run loads only its hero atlas, manifest, the gun it holds and the three 
       GameScene.prototype.init.call(scene, { heroId: id, weaponId: weapon.id, skinId: skin?.id || null });
       GameScene.prototype.preload.call(scene);
       const art = CHARACTER_ART[id];
-      const own = [...enemies, ['atlas', art.key, art.atlas, art.json], ['json', art.manifestKey, art.manifest]];
+      const fx = [['atlas', FX_ART.base.key, FX_ART.base.atlas, FX_ART.base.json], ['json', FX_ART.base.manifestKey, FX_ART.base.manifest]];
+      const own = [...enemies, ...fx, ['atlas', art.key, art.atlas, art.json], ['json', art.manifestKey, art.manifest]];
       assert.deepEqual(loaded, skin ? [
         ...own,
         ['spritesheet', skin.vfxKey, skin.vfxAtlas, { frameWidth: 256, frameHeight: 256 }],
+        ['atlas', skinFxArt(skin.id).key, skinFxArt(skin.id).atlas, skinFxArt(skin.id).json],
+        ['json', skinFxArt(skin.id).manifestKey, skinFxArt(skin.id).manifest],
         ['image', `skin-weapon-${skin.id}-${weapon.id}`, skin.weaponArt[weapon.id]],
       ] : [...own, ['image', `base-weapon-${weapon.id}`, WEAPON_ART[weapon.id]]], `${id}/${weapon.id}/${skin?.id}`);
     }

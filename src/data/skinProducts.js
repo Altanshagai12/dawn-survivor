@@ -1,5 +1,5 @@
 import { PREMIUM_SKINS } from './skins.js?build=20260903d';
-import { WEAPONS } from './weapons.js?build=20261207p';
+import { WEAPONS } from './weapons.js?build=20261207r';
 
 export const SKIN_PRICE_MNT = 500;
 export const SKIN_BUNDLE_PRICE_MNT = 1000;

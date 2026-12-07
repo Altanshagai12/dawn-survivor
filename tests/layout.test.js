@@ -32,7 +32,7 @@ test('loadout groups four original heroes on the left and four weapon carousels 
 test('hero rail and weapon grid share heading geometry without extra loadout text', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const css = await readFile(new URL('../loadout.css', import.meta.url), 'utf8');
-  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261207p', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261207r', import.meta.url), 'utf8');
   assert.match(css, /\.loadout-heroes, \.loadout-weapons\s*\{[^}]*grid-template-rows:\s*14px minmax\(0, 1fr\);[^}]*gap:\s*12px/);
   assert.match(css, /\.hero-rail\s*\{[^}]*border:\s*1px solid/);
   assert.doesNotMatch(css, /\.loadout-(?:heroes|weapons)\s*\{[^}]*padding/);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
-import { EnemySystem } from '../src/game/EnemySystem.js?build=20261207p';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207r';
+import { EnemySystem } from '../src/game/EnemySystem.js?build=20261207r';
 import { TEN_MINUTES_BALANCE } from '../src/config/balance.js';
 
 function hit({ id = 'shub', chargeUntil = 0, chargePending = false } = {}) {

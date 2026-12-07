@@ -1,4 +1,4 @@
-import { CHARACTER_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20261207p';
+import { CHARACTER_ART, FX_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES, skinFxArt } from '../config/assets.js?build=20261207r';
 import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
 import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261203b';
 import { CombatReadability } from './CombatReadability.js?build=20261207n';
@@ -9,27 +9,28 @@ import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20261207p';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
 import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
-import { WEAPONS } from '../data/weapons.js?build=20261207p';
+import { WEAPONS } from '../data/weapons.js?build=20261207r';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261207n';
-import { CombatSystem } from './CombatSystem.js?build=20261207p';
-import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207p';
-import { CreatureDirector } from './CreatureDirector.js?build=20261207p';
-import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207p';
+import { CombatSystem } from './CombatSystem.js?build=20261207r';
+import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207r';
+import { CreatureDirector } from './CreatureDirector.js?build=20261207r';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207r';
 import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207p';
-import { EnemySystem } from './EnemySystem.js?build=20261207p';
+import { EnemySystem } from './EnemySystem.js?build=20261207r';
 import { InputController } from './InputController.js?build=20261001a';
 import { LootSystem } from './LootSystem.js?build=20260910b';
 import { RunState } from './RunState.js?build=20260828f';
-import { Spawner } from './Spawner.js?build=20261207p';
+import { Spawner } from './Spawner.js?build=20261207q';
 import { SummonSystem } from './SummonSystem.js?build=20260910a';
 import { UpgradeEffectSystem } from './UpgradeEffectSystem.js?build=20260828e';
-import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207p';
+import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207r';
 import { PremiumWeaponAudio } from './PremiumWeaponAudio.js?build=20261203b';
-import { presentWeaponShot } from './WeaponPresentation.js?build=20261207n';
-import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207n';
+import { presentWeaponShot } from './WeaponPresentation.js?build=20261207r';
+import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207r';
+import { createWeaponFx } from './WeaponFx.js?build=20261207r';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
-import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207n';
+import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207r';
 import {
   applyOriginalPlayerHitbox, characterSizeScale, PLAYER_DISPLAY_HEIGHT,
 } from './PlayerHitbox.js?build=20260902b';
@@ -37,7 +38,7 @@ import { createDirectionalAnimations, facingVector, playDirectional, removeDirec
 import { scoreForRun, survivalRecordMs } from './simulation.js?build=20260826j';
 import {
   applyWeaponSkin, destroyWeaponSkin, dropHeldWeapon, setWeaponSkinVisibility, syncWeaponSkin,
-} from './SkinPresentation.js?build=20261207n';
+} from './SkinPresentation.js?build=20261207r';
 import {
   attachGroundShadow, createGameTextures, createPlayerLights, createReloadIndicator,
   syncGroundShadow, syncPlayerLights, syncReloadIndicator,
@@ -67,6 +68,8 @@ export class GameScene extends Phaser.Scene {
     this.facing = { x: 0, y: 1 };
     this.aimHoldUntil = 0;
     this.activeVfx = 0;
+    this.activePremiumVfx = 0;
+    this.flashPool = [];
     this.baseWeaponKey = null;
     this.heroArt = null;
     this.heroArtManifest = null;
@@ -82,6 +85,8 @@ export class GameScene extends Phaser.Scene {
 
   preload() {
     preloadEnemyArt(this);
+    if (!this.textures.exists(FX_ART.base.key)) this.load.atlas(FX_ART.base.key, FX_ART.base.atlas, FX_ART.base.json);
+    if (!this.cache.json.exists(FX_ART.base.manifestKey)) this.load.json(FX_ART.base.manifestKey, FX_ART.base.manifest);
     // Heroes redrawn with the pose-guided art: only the selected one is loaded, and
     // it always holds a separately drawn gun (the plain one unless a skin is worn).
     const art = Object.hasOwn(CHARACTER_ART, this.selection?.heroId) ? CHARACTER_ART[this.selection.heroId] : null;
@@ -100,6 +105,9 @@ export class GameScene extends Phaser.Scene {
     if (!this.textures.exists(skin.vfxKey)) {
       this.load.spritesheet(skin.vfxKey, skin.vfxAtlas, { frameWidth: 256, frameHeight: 256 });
     }
+    const skinFx = skinFxArt(skin.id);
+    if (!this.textures.exists(skinFx.key)) this.load.atlas(skinFx.key, skinFx.atlas, skinFx.json);
+    if (!this.cache.json.exists(skinFx.manifestKey)) this.load.json(skinFx.manifestKey, skinFx.manifest);
     const atlas = WEAPONLESS_HERO_ATLASES[this.selection.heroId];
     if (!art && !this.textures.exists(atlas.key)) {
       this.load.spritesheet(atlas.key, atlas.file, { frameWidth: atlas.frameWidth, frameHeight: atlas.frameHeight });
@@ -132,6 +140,11 @@ export class GameScene extends Phaser.Scene {
     this.createGroups();
     this.createPlayer();
     this.premiumVfx = new PremiumVfxDirector(this, this.state.skin);
+    this.weaponFx = createWeaponFx(this, FX_ART.base);
+    this.skinFx = this.state.skin ? createWeaponFx(this, skinFxArt(this.state.skin.id), this.state.skin.id, {
+      budget: { counter: 'activePremiumVfx', cap: 'premiumVfxCap' }, othersLive: () => this.premiumVfx.liveCount(),
+    }) : null;
+    this.premiumVfx.useAnimated(this.skinFx);
     this.weaponAudio = new PremiumWeaponAudio({ voiceCap: this.performance.audioVoiceCap });
     this.weaponAudio.preloadSkin?.(this.state.skin);
     this.replayRecorder = new ReplayRecorder(this);
@@ -334,13 +347,21 @@ export class GameScene extends Phaser.Scene {
     presentWeaponShot(this, angle, shotAngles);
   }
 
+  // Pooled: a finished flash is hidden and reused, never made and destroyed per hit.
   flashEffect(x, y, row, scale = .7) {
     if (this.activeVfx >= this.performance.vfxCap) return null;
+    let effect = this.flashPool.find((item) => !item.active);
+    if (!effect) {
+      effect = this.add.sprite(x, y, 'combat-vfx', row * 6).setBlendMode(Phaser.BlendModes.ADD);
+      effect.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+        effect.setActive(false).setVisible(false);
+        this.activeVfx = Math.max(0, this.activeVfx - 1);
+      });
+      this.flashPool.push(effect);
+    }
     this.activeVfx += 1;
-    const effect = this.add.sprite(x, y, 'combat-vfx', row * 6).setDepth(40).setScale(scale).setBlendMode(Phaser.BlendModes.ADD);
-    effect.once('destroy', () => { this.activeVfx = Math.max(0, this.activeVfx - 1); });
+    effect.setActive(true).setVisible(true).setPosition(x, y).setDepth(40).setScale(scale);
     effect.play(`combat-vfx-${row}`);
-    effect.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => effect.destroy());
     return effect;
   }
 
@@ -546,6 +567,13 @@ export class GameScene extends Phaser.Scene {
     this.summons?.destroy();
     this.weaponAudio?.destroy();
     this.premiumVfx?.destroy();
+    this.weaponFx?.destroy();
+    this.weaponFx = null;
+    if (this.skinFx) {
+      this.skinFx.destroy({ removeAnimations: true });
+      this.textures.remove(this.skinFx.key);
+      this.skinFx = null;
+    }
     this.creatures?.destroy();
     this.creatures = null;
     destroyWeaponSkin(this.weaponSkin);

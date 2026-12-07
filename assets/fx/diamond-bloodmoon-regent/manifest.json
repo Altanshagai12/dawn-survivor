@@ -1,0 +1,91 @@
+{
+ "version": 1,
+ "id": "diamond-bloodmoon-regent",
+ "kind": "fx",
+ "effects": {
+  "muzzle": {
+   "kind": "muzzle",
+   "frames": 6,
+   "fps": 30,
+   "loop": false,
+   "px": 168,
+   "world": 56,
+   "anchor": [
+    0.15,
+    0.5
+   ]
+  },
+  "revolver-shot": {
+   "kind": "projectile",
+   "frames": 6,
+   "fps": 18,
+   "loop": true,
+   "px": 168,
+   "world": 56,
+   "anchor": [
+    0.6,
+    0.5
+   ]
+  },
+  "shotgun-shot": {
+   "kind": "projectile",
+   "frames": 6,
+   "fps": 18,
+   "loop": true,
+   "px": 96,
+   "world": 28,
+   "anchor": [
+    0.6,
+    0.5
+   ]
+  },
+  "crossbow-shot": {
+   "kind": "projectile",
+   "frames": 6,
+   "fps": 18,
+   "loop": true,
+   "px": 330,
+   "world": 110,
+   "anchor": [
+    0.6,
+    0.5
+   ]
+  },
+  "flame-shot": {
+   "kind": "projectile",
+   "frames": 6,
+   "fps": 18,
+   "loop": true,
+   "px": 288,
+   "world": 96,
+   "anchor": [
+    0.6,
+    0.5
+   ]
+  },
+  "impact": {
+   "kind": "impact",
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "px": 156,
+   "world": 52,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "trail": {
+   "kind": "trail",
+   "frames": 6,
+   "fps": 20,
+   "loop": false,
+   "px": 102,
+   "world": 34,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

@@ -1,5 +1,6 @@
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { BOSSES, ENEMY_SPAWN_SESSIONS } from '../data/enemies.js?build=20260828i';
+import { resetHitFeedback } from './HitFeedback.js?build=20261207q';
 
 export function rectangularEdgeSpawn(view, random = Math.random, minMargin = 36, maxMargin = 108) {
   const margin = minMargin + random() * (maxMargin - minMargin);
@@ -105,6 +106,7 @@ export class Spawner {
     if (!sprite) return null;
     sprite.enableBody?.(true, x, y, true, true);
     sprite.setActive(true).setVisible(true).setPosition(x, y).setAlpha(1).clearTint();
+    resetHitFeedback(sprite);
     sprite.groundShadow?.setActive(true).setVisible(true);
     return sprite;
   }

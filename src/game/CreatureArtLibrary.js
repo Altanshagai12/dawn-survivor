@@ -2,7 +2,7 @@
 // stay. A boss atlas is the biggest texture in the game, so it downloads in the
 // background a minute before the boss is due and is freed once its body has faded:
 // the two bosses rarely hold memory at the same time.
-import { CREATURE_ART } from '../config/assets.js?build=20261207p';
+import { CREATURE_ART } from '../config/assets.js?build=20261207r';
 import { BOSSES } from '../data/enemies.js?build=20260828i';
 import { createHeroAnimations, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
 

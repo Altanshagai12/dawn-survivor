@@ -1,0 +1,830 @@
+{
+ "workDir": "../dawn-survivor-art/fx",
+ "style": "hand-painted anime game visual effect like a premium mobile action RPG: a white-hot core, saturated glowing colour, crisp painted shapes with soft glow, clean and readable when shown small on a phone",
+ "kinds": {
+  "muzzle": {
+   "frames": 6,
+   "fps": 30,
+   "loop": false,
+   "anchor": [
+    0.15,
+    0.5
+   ],
+   "guide": [
+    120,
+    360,
+    400,
+    330,
+    250,
+    170
+   ],
+   "lines": [
+    "every frame starts at the grey dot and blasts to the RIGHT along the arrow; nothing reaches left of the dot",
+    "frame 1: ignition, a small intense white core right at the dot",
+    "frame 2: the full flash, biggest and brightest",
+    "frame 3: the flash breaking apart",
+    "frame 4: flames and sparks shrinking and drifting right",
+    "frame 5: thin fading wisps and a few sparks",
+    "frame 6: almost gone, a few faint glints"
+   ]
+  },
+  "projectile": {
+   "frames": 6,
+   "fps": 18,
+   "loop": true,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.6,
+    0.5
+   ],
+   "lines": [
+    "the projectile flies to the RIGHT along the arrow: its head is on the right, any tail or streak trails to the LEFT",
+    "the same projectile in all six frames, the same size and centred on the grey dot, filling the dashed outline",
+    "only its energy flickers and swirls from frame to frame; frame 6 leads seamlessly back into frame 1"
+   ]
+  },
+  "impact": {
+   "frames": 6,
+   "fps": 24,
+   "loop": false,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "guide": [
+    60,
+    160,
+    185,
+    180,
+    165,
+    140
+   ],
+   "lines": [
+    "a shot travelling right along the arrow hits a target at the grey dot; the burst is centred on the dot and sprays mostly back to the LEFT and to the sides",
+    "frame 1: the contact flash, a small bright point",
+    "frame 2: the biggest, brightest burst",
+    "frame 3: sparks flying outward while the core fades",
+    "frame 4: sparks further out and thinner",
+    "frame 5: sparse fading sparks",
+    "frame 6: a few faint last glints"
+   ]
+  },
+  "trail": {
+   "frames": 6,
+   "fps": 20,
+   "loop": false,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "guide": [
+    70,
+    100,
+    110,
+    105,
+    90,
+    70
+   ],
+   "lines": [
+    "a small effect centred on the grey dot, left behind by a projectile that flew on to the right",
+    "frame 1: it appears small; frame 2: fullest; frames 3 to 6: it drifts, shrinks and fades away"
+   ]
+  },
+  "burst": {
+   "frames": 6,
+   "fps": 20,
+   "loop": false,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "guide": [
+    80,
+    165,
+    190,
+    195,
+    190,
+    180
+   ],
+   "lines": [
+    "a burst centred on the grey dot, seen from slightly above",
+    "frame 1: a bright pop; frame 2: the widest flash",
+    "frames 3 to 6: the particles scatter outward, thin out and fade"
+   ]
+  },
+  "casing": {
+   "frames": 6,
+   "fps": 24,
+   "loop": true,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "guide": [
+    120,
+    120,
+    120,
+    120,
+    120,
+    120
+   ],
+   "lines": [
+    "one single spent cartridge case centred on the grey dot, the same size in every frame, about as long as the dashed circle is wide",
+    "it tumbles end over end: each frame turns it a further sixth of a full turn (0, 60, 120, 180, 240 and 300 degrees), so frame 6 leads seamlessly back into frame 1",
+    "a solid metal object, not an effect: lit from the top-left with one small bright glint, no glow, no fire, no smoke, no sparks, no motion blur"
+   ]
+  }
+ },
+ "sets": {
+  "base": {
+   "effects": {
+    "revolver-muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/ui/weapons/rune-revolver.webp",
+     "px": 132,
+     "world": 44,
+     "look": "the gunshot of the Rune Revolver in image 2: a sharp white-gold muzzle flash shaped like a spiky star, with a thin ring of glowing teal rune glyphs"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/ui/weapons/rune-revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "the bullet of the Rune Revolver in image 2: a glowing white-gold rune slug with a tight teal energy streak behind it"
+    },
+    "revolver-impact": {
+     "kind": "impact",
+     "ref": "assets/ui/weapons/rune-revolver.webp",
+     "px": 138,
+     "world": 46,
+     "look": "the bullet of the Rune Revolver in image 2 hitting: crisp white-gold sparks with small teal rune fragments"
+    },
+    "shotgun-muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/ui/weapons/grave-shotgun.webp",
+     "px": 192,
+     "world": 64,
+     "spread": 1.5,
+     "look": "the blast of the Grave Shotgun in image 2: a wide cone of orange-white fire with pale green grave-fire wisps and flying embers, wider than it is long"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/ui/weapons/grave-shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one pellet of the Grave Shotgun in image 2: a small hot white-orange ball of shot with a short pale-green ghost-fire tail"
+    },
+    "shotgun-impact": {
+     "kind": "impact",
+     "ref": "assets/ui/weapons/grave-shotgun.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a pellet of the Grave Shotgun in image 2 hitting: a small punchy burst of orange sparks and pale-green ghost-fire flecks"
+    },
+    "crossbow-muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/ui/weapons/night-crossbow.webp",
+     "px": 120,
+     "world": 40,
+     "spread": 0.7,
+     "look": "the Night Crossbow in image 2 releasing its string: a bright violet-white arcane snap, a crisp crescent shockwave opening to the right with thin streaks of violet light and silver motes shooting forward, clearly visible, no fire"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/ui/weapons/night-crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "the bolt of the Night Crossbow in image 2: a slim bolt of violet-white moonlight with a bright arrowhead and a long fading violet tail"
+    },
+    "crossbow-impact": {
+     "kind": "impact",
+     "ref": "assets/ui/weapons/night-crossbow.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the bolt of the Night Crossbow in image 2 striking: a piercing burst of violet-white light shards and a thin crescent flash"
+    },
+    "flame-muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/ui/weapons/ember-cannon.webp",
+     "px": 210,
+     "world": 70,
+     "spread": 1.2,
+     "look": "the Ember Cannon in image 2 firing: a roaring burst of orange-yellow fire with a white-hot core and curling flame tongues"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/ui/weapons/ember-cannon.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "the shot of the Ember Cannon in image 2: a rolling ball of fire with a white-yellow core and orange-red flame tongues streaming behind it"
+    },
+    "flame-impact": {
+     "kind": "impact",
+     "ref": "assets/ui/weapons/ember-cannon.webp",
+     "px": 180,
+     "world": 60,
+     "look": "the fireball of the Ember Cannon in image 2 bursting: orange-yellow flames splashing outward with embers"
+    },
+    "flame-trail": {
+     "kind": "trail",
+     "ref": "assets/ui/weapons/ember-cannon.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small puff of orange flame with a few embers left behind by the fireball of the Ember Cannon in image 2"
+    },
+    "ash-burst": {
+     "kind": "burst",
+     "ref": "art/refs/creature-style.webp",
+     "px": 192,
+     "world": 64,
+     "look": "a monster from image 2 dissolving as it dies: glowing violet sparks and orange embers scattering outward with wisps of faint purple light (no solid body)"
+    },
+    "revolver-casing": {
+     "kind": "casing",
+     "ref": "assets/ui/weapons/rune-revolver.webp",
+     "px": 96,
+     "world": 12,
+     "look": "a spent brass revolver cartridge case from the Rune Revolver in image 2: a short polished brass cylinder with a rimmed flat base, an open mouth and one tiny engraved rune, warm gold metal with darker brass shading"
+    },
+    "shotgun-shell": {
+     "kind": "casing",
+     "ref": "assets/ui/weapons/grave-shotgun.webp",
+     "px": 96,
+     "world": 16,
+     "look": "a spent shotgun shell from the Grave Shotgun in image 2: a dark oxblood-red paper hull with a crimped open end and a ribbed brass base, worn and slightly scorched at the mouth"
+    }
+   }
+  },
+  "shana-astral-warden": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/shana-astral-warden/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: cyan starlight (#56efff) with warm gold (#ffd56a) four-point stars and a fine constellation shimmer"
+    }
+   }
+  },
+  "diamond-bloodmoon-regent": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/diamond-bloodmoon-regent/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: deep crimson (#ff334f) blood-moon light with antique gold (#d8a84b) crescent moons and red mist"
+    }
+   }
+  },
+  "scarlett-sunforge-phoenix": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/scarlett-sunforge-phoenix/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: blazing orange (#ff8a24) sun-fire with bright yellow (#ffe37a) phoenix feathers and embers"
+    }
+   }
+  },
+  "hina-void-lotus": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/hina-void-lotus/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: violet void energy (#b83cff) with cyan (#67e0ff) lotus petals and dark void sparks"
+    }
+   }
+  },
+  "shana-celestial-dragon-sovereign": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/shana-celestial-dragon-sovereign/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: cyan celestial light (#25e9ff) with gold (#ffd86b) dragon scales and a coiling dragon wisp"
+    }
+   }
+  },
+  "diamond-obsidian-eclipse-valkyrie": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/diamond-obsidian-eclipse-valkyrie/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: hot magenta (#ff2f9d) corona around a black eclipse ring, deep purple (#8517c9) shadow and valkyrie feather shards"
+    }
+   }
+  },
+  "scarlett-prismatic-tempest-seraph": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/scarlett-prismatic-tempest-seraph/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: sky-blue (#64c9ff) storm light with gold (#ffcf63) seraph feathers, white lightning and a prismatic glint"
+    }
+   }
+  },
+  "hina-nine-tail-chrono-kitsune": {
+   "effects": {
+    "muzzle": {
+     "kind": "muzzle",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "look": "the muzzle burst of the premium gun in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps, bright and magical"
+    },
+    "revolver-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/revolver.webp",
+     "px": 168,
+     "world": 56,
+     "envelope": [
+      380,
+      110
+     ],
+     "look": "a glowing magic bullet fired by the premium revolver in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps, a white-hot pointed head with a short streaming tail"
+    },
+    "shotgun-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/shotgun.webp",
+     "px": 96,
+     "world": 28,
+     "envelope": [
+      260,
+      120
+     ],
+     "look": "one small glowing pellet fired by the premium shotgun in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps, a round white-hot core with a short tail"
+    },
+    "crossbow-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/crossbow.webp",
+     "px": 330,
+     "world": 110,
+     "envelope": [
+      470,
+      70
+     ],
+     "look": "a long glowing magic bolt fired by the premium crossbow in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps, a sharp arrowhead and a long thin streaming tail"
+    },
+    "flame-shot": {
+     "kind": "projectile",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/flame.webp",
+     "px": 288,
+     "world": 96,
+     "envelope": [
+      420,
+      190
+     ],
+     "look": "a large magical fireball fired by the premium cannon in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps, a white-hot round head and flowing flames behind it"
+    },
+    "impact": {
+     "kind": "impact",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/revolver.webp",
+     "px": 156,
+     "world": 52,
+     "look": "the magical hit burst of the premium gun in image 2: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps"
+    },
+    "trail": {
+     "kind": "trail",
+     "ref": "assets/skins/premium/weapons/hina-nine-tail-chrono-kitsune/revolver.webp",
+     "px": 102,
+     "world": 34,
+     "look": "a small fading wisp left behind by a magic projectile: violet (#8c42ff) foxfire with teal (#35e5e7) clock-rune rings and fox-tail wisps"
+    }
+   }
+  }
+ }
+}

@@ -107,6 +107,16 @@ export function heldWeaponMuzzle(scene, aimAngle) {
   };
 }
 
+// A shot is spawned from inside the hero's hands, a little behind the drawn gun's
+// mouth (its hitbox origin is fixed); trails wait until it has flown past the mouth
+// along its own path. Always true when no gun is drawn in the hand.
+export function pastMuzzle(scene, bullet) {
+  const muzzle = heldWeaponMuzzle(scene);
+  if (!muzzle || !bullet) return true;
+  const angle = bullet.trajectoryAngle ?? bullet.rotation ?? 0;
+  return (bullet.x - muzzle.x) * Math.cos(angle) + (bullet.y - muzzle.y) * Math.sin(angle) > 0;
+}
+
 export function destroyWeaponSkin(presentation) {
   presentation?.weapon?.destroy();
 }

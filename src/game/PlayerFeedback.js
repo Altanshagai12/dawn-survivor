@@ -1,6 +1,6 @@
 import { spawnRunDust } from './VisualEffects.js';
 import { characterSizeScale } from './PlayerHitbox.js?build=20260902b';
-import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207n';
+import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207r';
 
 export function nextWeaponCharge(current, weapon, delta, moving) {
   if (!weapon.chargeSeconds || moving) return 0;
@@ -29,8 +29,10 @@ export function recoilPose(strength, angle) {
   };
 }
 
-export function triggerShotFeedback(scene, angle) {
+// `lift: false` when a drawn muzzle flash already marks the shot.
+export function triggerShotFeedback(scene, angle, { lift: drawLift = true } = {}) {
   scene.shotRecoil = { angle, strength: 1 };
+  if (!drawLift) return;
   const muzzle = heldWeaponMuzzle(scene, angle);
   const x = muzzle?.x ?? scene.player.x + Math.cos(angle) * 18;
   const y = muzzle?.y ?? scene.player.y + Math.sin(angle) * 18 - 3;

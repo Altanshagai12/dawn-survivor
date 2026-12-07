@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gameDeviceProfile } from '../src/game/deviceProfile.js?build=20261203b';
 import { FrameMonitor, normalizePreferences, visualBudget, loadPreferences } from '../src/game/PlayPreferences.js?build=20261203b';
 import { ResultSync } from '../src/platform/ResultSync.js?build=20261203b';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207p';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207r';
 
 test('every device and visual preset preserves projectile and enemy simulation limits', () => {
   const desktop = gameDeviceProfile({ width: 1440 });
@@ -68,7 +68,7 @@ test('frame monitor measures rolling p95 and counts load without paused wall tim
 
 test('endRun displays results immediately and late save responses cannot update a replay', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261207p');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261207r');
   const originalDocument = globalThis.document;
   globalThis.document = { getElementById: () => null };
   let finish, shown = 0, board = 0;

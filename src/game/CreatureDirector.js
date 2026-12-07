@@ -3,9 +3,10 @@
 // boomer's fuse, the eye's spit, the Elder's roar and slash and Shub's charge tell
 // from the fight's own state, and leaves the dying body behind as a corpse.
 // It only reads the fight: no velocity, timer, hitbox or damage is changed here.
-import { CREATURE_ART } from '../config/assets.js?build=20261207p';
+import { CREATURE_ART } from '../config/assets.js?build=20261207r';
 import { isBossCharging } from './EnemyKnockback.js';
-import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261207p';
+import { holdHitStop } from './HitFeedback.js?build=20261207q';
+import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261207r';
 import {
   CreatureCorpses, creatureShadowOffset, playCreatureAction, playCreatureMove, resetCreature, restCreature,
 } from './CreatureArt.js?build=20261207p';
@@ -99,6 +100,7 @@ export class CreatureDirector {
     const { x: vx, y: vy } = enemy.body.velocity;
     const [fx, fy] = this.facing(enemy, now, nx, ny, vx, vy, charging);
     playCreatureMove(enemy, look.art, fx, fy, enemyStride(enemy.enemyDef, Math.hypot(vx, vy), charging));
+    holdHitStop(enemy, now);
     enemy.groundShadow?.setVisible(true);
     syncGroundShadow(enemy);
   }

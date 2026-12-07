@@ -5,9 +5,11 @@ import { CombatEffects } from './CombatEffects.js?build=20260828e';
 import { handleSpecialKill } from './KillProgression.js?build=20260825r';
 import { resolveProjectileLaunchHits, resolveProjectileTravelHits } from './ProjectileLaunchCollision.js?build=20260827e';
 import { shouldConsumeAmmo, upgradedProjectileCount } from './WeaponMechanics.js?build=20260825r';
-import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20261207n';
-import { syncWeaponSkin } from './SkinPresentation.js?build=20261207n';
+import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20261207r';
+import { syncWeaponSkin } from './SkinPresentation.js?build=20261207r';
 import { skinProjectileTint } from '../data/skins.js?build=20260901e';
+import { flashHit } from './HitFeedback.js?build=20261207q';
+import { ejectCasings } from './ShellCasings.js?build=20261207r';
 import {
   PROJECTILE_RENDER_MULTIPLIER, PROJECTILE_HIT_RADIUS_MULTIPLIER, projectileBodyGeometry, projectileBodyRadius,
   projectileCollisionRadius, projectileScale, syncProjectileVisualRotation, usesSweptProjectileCollision,
@@ -177,6 +179,7 @@ export class CombatSystem {
     const premiumTint = skinProjectileTint(bullet.skin, bullet.weaponId);
     if (premiumTint) bullet.setTint(premiumTint).setBlendMode(Phaser.BlendModes.ADD);
     this.scene.premiumVfx?.styleProjectile(bullet, spec.size || 7, bullet.weaponId);
+    this.scene.weaponFx?.styleProjectile(bullet, spec.size || 7);
     this.applyLens(bullet, angle);
     this.scene.physics.velocityFromRotation(angle, speed, bullet.body.velocity);
     const frameWidth = bullet.frame?.realWidth || bullet.frame?.width || bullet.width || 0;
@@ -200,6 +203,7 @@ export class CombatSystem {
   startReload() {
     const state = this.scene.state;
     if (state.reloading || state.ammo >= state.magazine) return;
+    ejectCasings(this.scene, state.weapon.id, state.magazine - state.ammo);
     state.reloading = true;
     state.reloadProgress = 0;
     this.scene.premiumVfx?.reload('start');
@@ -310,6 +314,7 @@ export class CombatSystem {
   damageEnemy(enemy, amount, source = {}) {
     if (!enemy?.active) return;
     this.scene.readability?.hit(enemy, Math.min(enemy.hp, amount));
+    if (!source.burn) flashHit(enemy, this.scene.time.now);
     enemy.hp -= amount;
     if (enemy.hp <= 0) this.killEnemy(enemy, source);
   }
@@ -355,7 +360,11 @@ export class CombatSystem {
     if (enemy.status.freezeUntil > this.scene.time.now && this.scene.state.flags.shatter) {
       this.effects.explode(enemy.x, enemy.y, enemy.maxHp * .25, 85, { shatter: true });
     }
-    this.scene.flashEffect(enemy.x, enemy.y, 1, definition.boss ? 1.8 : .65);
+    // The body bursts into ash; a boss keeps its big flash as well.
+    const burst = this.scene.weaponFx?.play('ash-burst', enemy.x, enemy.y, {
+      scale: Math.min(2.4, Math.max(.8, (definition.size || 54) / 60)), depth: 39, priority: definition.boss ? 3 : 1,
+    });
+    if (!burst || definition.boss) this.scene.flashEffect(enemy.x, enemy.y, 1, definition.boss ? 1.8 : .65);
     enemy.boomerTell?.destroy();
     this.scene.creatures?.die(enemy);
     if (this.scene.spawner?.releaseEnemy) this.scene.spawner.releaseEnemy(enemy);

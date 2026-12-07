@@ -2,7 +2,8 @@ import { activePresentationRecipe, upgradePresentation } from './UpgradePresenta
 import { skinProjectileAnchor, skinProjectileRotation } from '../data/skins.js?build=20260902b';
 import { syncProjectileVisualRotation } from './ProjectileGeometry.js?build=20260903c';
 import { premiumProjectileScale, premiumProjectileCoreScale } from './PremiumProjectileSizing.js?build=20260903c';
-import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207n';
+import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207r';
+import { fxProjectileScale, fxSizeScale } from './WeaponFx.js?build=20261207r';
 
 export { premiumProjectileScale, premiumProjectileCoreScale };
 
@@ -15,6 +16,9 @@ const SPECIAL_FRAMES = Object.freeze({
   ice: 13, fireball: 12, glare: 14, gale: 15, blazing: 12, shield: 14,
   scythe: 10, shatter: 13,
 });
+
+// A skin's one animated muzzle burst, sized for each gun.
+const ANIMATED_MUZZLE_SCALE = Object.freeze({ revolver: 1, shotgun: 1.3, crossbow: .85, flame: 1.25 });
 
 export function premiumShotLayout(weaponId = 'revolver', trajectoryAngle = 0) {
   const shotgun = weaponId === 'shotgun';
@@ -40,8 +44,15 @@ export class PremiumVfxDirector {
     scene.events?.on('postupdate', this.syncFollowers, this);
   }
 
+  // The skin's hand-drawn animated set (WeaponFx), when it loaded. It takes over the
+  // muzzle, the flying projectile, its trail and the impact; status marks, specials,
+  // reloads and upgrades keep their still frames. Both share this director's cap.
+  useAnimated(fx) { this.fx = fx || null; }
+
+  liveCount() { return this.active.filter((entry) => entry.active).length; }
+
   obtain() {
-    if (this.active.filter((entry) => entry.active).length >= this.cap) return null;
+    if (this.liveCount() + (this.scene.activePremiumVfx || 0) >= this.cap) return null;
     const cached = this.pool.find((entry) => !entry.active);
     if (cached) return cached;
     if (this.pool.length >= this.cap) return null;
@@ -141,6 +152,12 @@ export class PremiumVfxDirector {
     syncProjectileVisualRotation(bullet, bullet.trajectoryAngle || 0);
     const power = activePresentationRecipe(this.scene.state).powerScale;
     bullet.premiumAuraScale = premiumProjectileScale(size, weaponId, bullet.skin, power);
+    const animated = `${weaponId}-shot`;
+    if (this.fx?.has(animated)) {
+      // The hit-sized bright core stays on the bullet; the drawn projectile flies with it.
+      this.fx.attach(bullet, animated, { scale: fxProjectileScale(this.fx.effects[animated], animated, size), depth: 29 });
+      return;
+    }
     // The full-bright core is guaranteed to hit. Larger, softer ornamentation
     // restores skin identity without making its glow a separate damage body.
     this.emit(this.projectileFrame(weaponId), bullet.x, bullet.y, {
@@ -160,6 +177,10 @@ export class PremiumVfxDirector {
     const muzzle = heldWeaponMuzzle(this.scene, angle);
     const x = muzzle?.x ?? this.scene.player.x + Math.cos(angle) * layout.muzzleOffset;
     const y = muzzle?.y ?? this.scene.player.y + Math.sin(angle) * layout.muzzleOffset;
+    if (this.fx?.has('muzzle') && this.fx.play('muzzle', x, y, {
+      rotation: angle, flipY: Math.cos(angle) < 0, depth: 36, priority: 3,
+      scale: ANIMATED_MUZZLE_SCALE[weapon.id] * fxSizeScale(`${weapon.id}-shot`, size) * Math.min(1.4, recipe.powerScale),
+    })) return;
     this.emit(layout.muzzleFrame, x, y, {
       rotation: layout.muzzleRotation, depth: layout.muzzleDepth,
       scale: ((weapon.id === 'shotgun' ? .09 : .15) * 1.12 + tightRadius / 80) / 2,
@@ -190,11 +211,18 @@ export class PremiumVfxDirector {
 
   trail(bullet) {
     if (!bullet?.active || !bullet.skin || !bullet.premiumVfxScale
-      || this.scene.time.now < (bullet.nextPremiumTrailAt || 0)) return;
+      || this.scene.time.now < (bullet.nextPremiumTrailAt || 0) || !pastMuzzle(this.scene, bullet)) return;
     const recipe = activePresentationRecipe(this.scene.state);
     bullet.nextPremiumTrailAt = this.scene.time.now + Math.max(34,
       (this.scene.performance?.mobile ? 96 : 58) - recipe.trailRate * 5);
     const angle = bullet.trajectoryAngle ?? bullet.rotation ?? 0;
+    if (this.fx?.has('trail')) {
+      const back = (bullet.collisionRadius || 0) * 1.6;
+      this.fx.play('trail', bullet.x - Math.cos(angle) * back, bullet.y - Math.sin(angle) * back, {
+        rotation: angle, depth: 28, priority: 0, scale: fxSizeScale(`${bullet.weaponId}-shot`, bullet.premiumVfxSize),
+      });
+      return;
+    }
     const anchor = skinProjectileAnchor(this.skin, bullet.weaponId);
     const offset = (bullet.collisionRadius || 0) * .8;
     this.emit(this.projectileFrame(bullet.weaponId),
@@ -208,7 +236,12 @@ export class PremiumVfxDirector {
   impact(bullet, x, y) {
     const recipe = activePresentationRecipe(this.scene.state);
     const tightRadius = (bullet?.premiumVfxSize || this.scene.state.weapon.bulletSize) / 2;
-    this.emit(IMPACT_FRAMES[bullet?.weaponId] ?? 7, x, y, {
+    const angle = bullet?.trajectoryAngle ?? bullet?.rotation ?? 0;
+    const drawn = this.fx?.has('impact') && this.fx.play('impact', x, y, {
+      rotation: angle, flipY: Math.cos(angle) < 0, depth: 38, priority: 2,
+      scale: fxSizeScale(`${bullet?.weaponId || 'revolver'}-shot`, bullet?.premiumVfxSize) * Math.min(1.4, recipe.powerScale),
+    });
+    if (!drawn) this.emit(IMPACT_FRAMES[bullet?.weaponId] ?? 7, x, y, {
       scale: (.1 * recipe.powerScale * 1.12 + tightRadius / 80) / 2,
       endScale: (.3 * recipe.powerScale * 1.12 + tightRadius / 48) / 2,
       duration: 185, alpha: .78, priority: 2,

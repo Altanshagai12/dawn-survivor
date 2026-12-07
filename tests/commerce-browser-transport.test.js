@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SkinCommerce } from '../src/commerce/SkinCommerce.js?build=20261207p';
+import { SkinCommerce } from '../src/commerce/SkinCommerce.js?build=20261207r';
 import { commerceFixture } from './helpers/skin-commerce-fixture.js';
-import { hasWeaponSkinAccess } from '../src/data/weaponSkins.js?build=20261207p';
+import { hasWeaponSkinAccess } from '../src/data/weaponSkins.js?build=20261207r';
 
 test('default native fetch receiver survives state, order and completion requests', async (t) => {
   const original = globalThis.fetch;

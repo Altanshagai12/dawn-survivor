@@ -1,5 +1,7 @@
-import { triggerShotFeedback } from './PlayerFeedback.js?build=20261207n';
+import { triggerShotFeedback } from './PlayerFeedback.js?build=20261207r';
 import { presentSummonImpact, updateSummonTrail } from './SummonPresentation.js?build=20260910a';
+import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207r';
+import { fxSizeScale } from './WeaponFx.js?build=20261207r';
 
 export const WEAPON_EFFECT_PROFILES = Object.freeze({
   revolver: Object.freeze({ color: 0xffead8, tracer: 60, shake: .00105, duration: 105, visualScale: 1.4 }),
@@ -95,6 +97,28 @@ function premiumMotif(scene, x, y, angle, skin, impact = false) {
   }
 }
 
+// The recoil shake respects the player's screen-shake setting.
+function shotShake(scene, profile) {
+  if (scene.ui?.preferences?.shake === false) return;
+  scene.cameras.main.shake(60, profile.shake * (scene.performance?.mobile ? 1.18 : 1));
+}
+
+function shotSize(scene, weapon) {
+  return weapon.bulletSize * (scene.state.multiplierStats?.bulletSize || 1);
+}
+
+// A plain gun's hand-drawn muzzle flash, at the held gun's mouth.
+function animatedMuzzle(scene, weapon, angle, fallbackX, fallbackY) {
+  const fx = scene.weaponFx;
+  const effect = `${weapon.id}-muzzle`;
+  if (!fx?.has(effect)) return false;
+  const muzzle = heldWeaponMuzzle(scene, angle);
+  return Boolean(fx.play(effect, muzzle?.x ?? fallbackX, muzzle?.y ?? fallbackY, {
+    rotation: angle, flipY: Math.cos(angle) < 0, scale: fxSizeScale(effect, shotSize(scene, weapon)),
+    depth: 36, priority: 3,
+  }));
+}
+
 export function presentWeaponShot(scene, angle, authoredAngles = null) {
   if (!scene?.player || !scene?.state?.weapon) return;
   const weapon = scene.state.weapon;
@@ -105,9 +129,15 @@ export function presentWeaponShot(scene, angle, authoredAngles = null) {
   const angles = authoredAngles?.length ? authoredAngles : weaponShotAngles(weapon, angle);
   scene.premiumVfx?.shot(angle, angles);
   if (skin) {
-    triggerShotFeedback(scene, angle);
+    triggerShotFeedback(scene, angle, { lift: !scene.premiumVfx?.fx?.has('muzzle') });
     scene.weaponAudio?.play(weapon.id, skin, scene.state);
-    scene.cameras.main.shake(60, profile.shake * (scene.performance?.mobile ? 1.18 : 1));
+    shotShake(scene, profile);
+    return;
+  }
+  if (animatedMuzzle(scene, weapon, angle, x, y)) {
+    triggerShotFeedback(scene, angle, { lift: false });
+    scene.weaponAudio?.play(weapon.id, skin, scene.state);
+    shotShake(scene, profile);
     return;
   }
   pulse(scene, x, y, profile.color, profile.visualScale * .8);
@@ -128,7 +158,7 @@ export function presentWeaponShot(scene, angle, authoredAngles = null) {
   premiumMotif(scene, x, y, angle, skin);
   triggerShotFeedback(scene, angle);
   scene.weaponAudio?.play(weapon.id, skin, scene.state);
-  scene.cameras.main.shake(60, profile.shake * (scene.performance?.mobile ? 1.18 : 1));
+  shotShake(scene, profile);
 }
 
 export function presentWeaponImpact(scene, bullet, x, y) {
@@ -140,6 +170,11 @@ export function presentWeaponImpact(scene, bullet, x, y) {
   scene.premiumVfx?.impact(bullet, x, y);
   scene.weaponAudio?.playImpact?.(bullet, scene.state);
   if (skin) return;
+  const effect = `${bullet.weaponId}-impact`;
+  if (scene.weaponFx?.play(effect, x, y, {
+    rotation: angle, flipY: Math.cos(angle) < 0,
+    scale: fxSizeScale(effect, bullet.premiumVfxSize || bullet.collisionRadius * 2 / 1.25), depth: 38, priority: 2,
+  })) return;
   pulse(scene, x, y, profile.color, profile.visualScale);
   if (bullet.weaponId === 'flame') {
     for (let index = 0; index < 3; index += 1) {
@@ -159,11 +194,12 @@ export function updateProjectilePresentation(scene, bullet) {
   if (bullet?.summonKind) { updateSummonTrail(scene, bullet); return; }
   scene.premiumVfx?.trail(bullet);
   if (bullet?.skin) return;
-  if (bullet?.weaponId !== 'flame' || scene.time.now < (bullet.nextTrailAt || 0)) return;
+  if (bullet?.weaponId !== 'flame' || scene.time.now < (bullet.nextTrailAt || 0) || !pastMuzzle(scene, bullet)) return;
   bullet.nextTrailAt = scene.time.now + (scene.performance?.mobile ? 92 : 62);
   const angle = bullet.trajectoryAngle ?? bullet.rotation ?? 0;
   const x = bullet.x - Math.cos(angle) * 12;
   const y = bullet.y - Math.sin(angle) * 12;
+  if (scene.weaponFx?.play('flame-trail', x, y, { rotation: angle, depth: 29, priority: 0 })) return;
   const scale = weaponEffectProfile('flame', bullet.skin || null).visualScale;
   flameBlob(scene, x, y, angle + Math.PI, 1, false, scale);
   if (!scene.performance?.mobile) flameBlob(scene, x, y, angle + Math.PI, 1, true, scale);
