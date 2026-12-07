@@ -30,7 +30,7 @@ import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207s';
 import { createWeaponFx } from './WeaponFx.js?build=20261207s';
 import { HeroQuips } from './HeroQuips.js?build=20261207s';
 import { GameSounds } from './GameSounds.js?build=20261207s';
-import { bossDefeatedMoment } from './BossDefeatMoment.js?build=20261207s';
+import { bindBossDefeatedMoment } from './BossDefeatMoment.js?build=20261207t';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
 import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207s';
@@ -172,7 +172,7 @@ export class GameScene extends Phaser.Scene {
     this.summons = new SummonSystem(this);
     this.upgradeEffects = new UpgradeEffectSystem(this);
     this.quips = new HeroQuips(this, { heroId: this.state.hero.id, lang: this.ui.i18n?.lang });
-    this.events.on('boss-defeated', () => bossDefeatedMoment(this));
+    bindBossDefeatedMoment(this);
     this.bindUi();
     this.ui.onPreferencesChange = () => this.applyPreferences();
     this.applyPreferences();

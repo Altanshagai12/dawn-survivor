@@ -1,5 +1,233 @@
 {
-  "cues": {},
-  "music": {},
-  "stings": {}
+  "cues": {
+    "revolver.shot": [
+      "./assets/audio/sfx/revolver.shot-1.wav?v=c210865c",
+      "./assets/audio/sfx/revolver.shot-2.wav?v=5480f13d",
+      "./assets/audio/sfx/revolver.shot-3.wav?v=aeabdcce",
+      "./assets/audio/sfx/revolver.shot-4.wav?v=1056f904"
+    ],
+    "revolver.reloadStart": [
+      "./assets/audio/sfx/revolver.reloadStart-1.wav?v=d05b78f9"
+    ],
+    "revolver.reloadEnd": [
+      "./assets/audio/sfx/revolver.reloadEnd-1.wav?v=9628a658"
+    ],
+    "revolver.dry": [
+      "./assets/audio/sfx/revolver.dry-1.wav?v=48c4325f"
+    ],
+    "revolver.impact": [
+      "./assets/audio/sfx/revolver.impact-1.wav?v=c6d1c88a",
+      "./assets/audio/sfx/revolver.impact-2.wav?v=df9ac833",
+      "./assets/audio/sfx/revolver.impact-3.wav?v=caa93e50"
+    ],
+    "shotgun.shot": [
+      "./assets/audio/sfx/shotgun.shot-1.wav?v=e8d41692",
+      "./assets/audio/sfx/shotgun.shot-2.wav?v=8c889f66",
+      "./assets/audio/sfx/shotgun.shot-3.wav?v=3870d325",
+      "./assets/audio/sfx/shotgun.shot-4.wav?v=b7f2dd8d"
+    ],
+    "shotgun.reloadStart": [
+      "./assets/audio/sfx/shotgun.reloadStart-1.wav?v=3040b8fa"
+    ],
+    "shotgun.reloadEnd": [
+      "./assets/audio/sfx/shotgun.reloadEnd-1.wav?v=96359f8f"
+    ],
+    "shotgun.dry": [
+      "./assets/audio/sfx/shotgun.dry-1.wav?v=975652d9"
+    ],
+    "shotgun.impact": [
+      "./assets/audio/sfx/shotgun.impact-1.wav?v=4a7507eb",
+      "./assets/audio/sfx/shotgun.impact-2.wav?v=60f0f639",
+      "./assets/audio/sfx/shotgun.impact-3.wav?v=cc8985db"
+    ],
+    "crossbow.shot": [
+      "./assets/audio/sfx/crossbow.shot-1.wav?v=e7475532",
+      "./assets/audio/sfx/crossbow.shot-2.wav?v=4ad391fd",
+      "./assets/audio/sfx/crossbow.shot-3.wav?v=61eaab2c",
+      "./assets/audio/sfx/crossbow.shot-4.wav?v=6cc6c5df"
+    ],
+    "crossbow.draw": [
+      "./assets/audio/sfx/crossbow.draw-1.wav?v=85776ab4"
+    ],
+    "crossbow.reloadStart": [
+      "./assets/audio/sfx/crossbow.reloadStart-1.wav?v=e2eda842"
+    ],
+    "crossbow.reloadEnd": [
+      "./assets/audio/sfx/crossbow.reloadEnd-1.wav?v=918c792e"
+    ],
+    "crossbow.dry": [
+      "./assets/audio/sfx/crossbow.dry-1.wav?v=1eec9d39"
+    ],
+    "crossbow.impact": [
+      "./assets/audio/sfx/crossbow.impact-1.wav?v=8b5841b1",
+      "./assets/audio/sfx/crossbow.impact-2.wav?v=3ea31635",
+      "./assets/audio/sfx/crossbow.impact-3.wav?v=779e313f"
+    ],
+    "flame.shot": [
+      "./assets/audio/sfx/flame.shot-1.wav?v=d7ba9b01",
+      "./assets/audio/sfx/flame.shot-2.wav?v=dbdcb3a1",
+      "./assets/audio/sfx/flame.shot-3.wav?v=6009be1b",
+      "./assets/audio/sfx/flame.shot-4.wav?v=9eaa5c21"
+    ],
+    "flame.reloadStart": [
+      "./assets/audio/sfx/flame.reloadStart-1.wav?v=00004f24"
+    ],
+    "flame.reloadEnd": [
+      "./assets/audio/sfx/flame.reloadEnd-1.wav?v=fa2096d1"
+    ],
+    "flame.dry": [
+      "./assets/audio/sfx/flame.dry-1.wav?v=f2b330a0"
+    ],
+    "flame.impact": [
+      "./assets/audio/sfx/flame.impact-1.wav?v=82c0d561",
+      "./assets/audio/sfx/flame.impact-2.wav?v=f87b0e81",
+      "./assets/audio/sfx/flame.impact-3.wav?v=46bd4e22"
+    ],
+    "skin.shana-astral-warden": [
+      "./assets/audio/sfx/skin.shana-astral-warden-1.wav?v=9f5a184e",
+      "./assets/audio/sfx/skin.shana-astral-warden-2.wav?v=b1a88ba8",
+      "./assets/audio/sfx/skin.shana-astral-warden-3.wav?v=93c09fb3"
+    ],
+    "skin.diamond-bloodmoon-regent": [
+      "./assets/audio/sfx/skin.diamond-bloodmoon-regent-1.wav?v=8ff3444f",
+      "./assets/audio/sfx/skin.diamond-bloodmoon-regent-2.wav?v=4e863ae0",
+      "./assets/audio/sfx/skin.diamond-bloodmoon-regent-3.wav?v=4686b968"
+    ],
+    "skin.scarlett-sunforge-phoenix": [
+      "./assets/audio/sfx/skin.scarlett-sunforge-phoenix-1.wav?v=e7d7f1fc",
+      "./assets/audio/sfx/skin.scarlett-sunforge-phoenix-2.wav?v=159a24b1",
+      "./assets/audio/sfx/skin.scarlett-sunforge-phoenix-3.wav?v=90d780c2"
+    ],
+    "skin.hina-void-lotus": [
+      "./assets/audio/sfx/skin.hina-void-lotus-1.wav?v=bc573f49",
+      "./assets/audio/sfx/skin.hina-void-lotus-2.wav?v=ccc739c8",
+      "./assets/audio/sfx/skin.hina-void-lotus-3.wav?v=b5d9eaec"
+    ],
+    "skin.shana-celestial-dragon-sovereign": [
+      "./assets/audio/sfx/skin.shana-celestial-dragon-sovereign-1.wav?v=af760fdc",
+      "./assets/audio/sfx/skin.shana-celestial-dragon-sovereign-2.wav?v=4f8b257c",
+      "./assets/audio/sfx/skin.shana-celestial-dragon-sovereign-3.wav?v=b939f8d9"
+    ],
+    "skin.diamond-obsidian-eclipse-valkyrie": [
+      "./assets/audio/sfx/skin.diamond-obsidian-eclipse-valkyrie-1.wav?v=e732a64c",
+      "./assets/audio/sfx/skin.diamond-obsidian-eclipse-valkyrie-2.wav?v=7ffe7879",
+      "./assets/audio/sfx/skin.diamond-obsidian-eclipse-valkyrie-3.wav?v=54b76681"
+    ],
+    "skin.scarlett-prismatic-tempest-seraph": [
+      "./assets/audio/sfx/skin.scarlett-prismatic-tempest-seraph-1.wav?v=fcdfae7a",
+      "./assets/audio/sfx/skin.scarlett-prismatic-tempest-seraph-2.wav?v=dc9ff8db",
+      "./assets/audio/sfx/skin.scarlett-prismatic-tempest-seraph-3.wav?v=620e5d9f"
+    ],
+    "skin.hina-nine-tail-chrono-kitsune": [
+      "./assets/audio/sfx/skin.hina-nine-tail-chrono-kitsune-1.wav?v=af591922",
+      "./assets/audio/sfx/skin.hina-nine-tail-chrono-kitsune-2.wav?v=98a9d782",
+      "./assets/audio/sfx/skin.hina-nine-tail-chrono-kitsune-3.wav?v=793839ce"
+    ],
+    "enemy.hit": [
+      "./assets/audio/sfx/enemy.hit-1.wav?v=8c3e8165",
+      "./assets/audio/sfx/enemy.hit-2.wav?v=6b76bc35",
+      "./assets/audio/sfx/enemy.hit-3.wav?v=520a4d61",
+      "./assets/audio/sfx/enemy.hit-4.wav?v=d9d0c4a5"
+    ],
+    "enemy.die.tentacle": [
+      "./assets/audio/sfx/enemy.die.tentacle-1.wav?v=7d2186ca",
+      "./assets/audio/sfx/enemy.die.tentacle-2.wav?v=d128378c",
+      "./assets/audio/sfx/enemy.die.tentacle-3.wav?v=0f909e46"
+    ],
+    "enemy.die.boomer": [
+      "./assets/audio/sfx/enemy.die.boomer-1.wav?v=ece01189",
+      "./assets/audio/sfx/enemy.die.boomer-2.wav?v=0fc6d988",
+      "./assets/audio/sfx/enemy.die.boomer-3.wav?v=6bc76ef0"
+    ],
+    "enemy.die.eye": [
+      "./assets/audio/sfx/enemy.die.eye-1.wav?v=ef160811",
+      "./assets/audio/sfx/enemy.die.eye-2.wav?v=349a5ed3",
+      "./assets/audio/sfx/enemy.die.eye-3.wav?v=35794c0b"
+    ],
+    "boomer.fuse": [
+      "./assets/audio/sfx/boomer.fuse-1.wav?v=238bf709",
+      "./assets/audio/sfx/boomer.fuse-2.wav?v=f9cbcb90"
+    ],
+    "boomer.explode": [
+      "./assets/audio/sfx/boomer.explode-1.wav?v=8f71fd53",
+      "./assets/audio/sfx/boomer.explode-2.wav?v=2597a406",
+      "./assets/audio/sfx/boomer.explode-3.wav?v=996bbfa6"
+    ],
+    "eye.spit": [
+      "./assets/audio/sfx/eye.spit-1.wav?v=4275bac4",
+      "./assets/audio/sfx/eye.spit-2.wav?v=ff2a2521",
+      "./assets/audio/sfx/eye.spit-3.wav?v=9c85a209"
+    ],
+    "boss.roar.elder": [
+      "./assets/audio/sfx/boss.roar.elder-1.wav?v=b72ad763"
+    ],
+    "boss.roar.shub": [
+      "./assets/audio/sfx/boss.roar.shub-1.wav?v=5af953fd"
+    ],
+    "boss.charge": [
+      "./assets/audio/sfx/boss.charge-1.wav?v=a69afe82",
+      "./assets/audio/sfx/boss.charge-2.wav?v=ff109a3f"
+    ],
+    "boss.stomp": [
+      "./assets/audio/sfx/boss.stomp-1.wav?v=f0734e64",
+      "./assets/audio/sfx/boss.stomp-2.wav?v=0a3ac983",
+      "./assets/audio/sfx/boss.stomp-3.wav?v=5d785d11"
+    ],
+    "boss.die": [
+      "./assets/audio/sfx/boss.die-1.wav?v=be6e1c1b"
+    ],
+    "xp.pickup": [
+      "./assets/audio/sfx/xp.pickup-1.wav?v=fcac4c99"
+    ],
+    "chest.open": [
+      "./assets/audio/sfx/chest.open-1.wav?v=2614d183"
+    ],
+    "level.up": [
+      "./assets/audio/sfx/level.up-1.wav?v=9ee49bf5"
+    ],
+    "upgrade.pick": [
+      "./assets/audio/sfx/upgrade.pick-1.wav?v=71d5180e"
+    ],
+    "ui.tap": [
+      "./assets/audio/sfx/ui.tap-1.wav?v=71144a24",
+      "./assets/audio/sfx/ui.tap-2.wav?v=7e7ba71b"
+    ],
+    "purchase.done": [
+      "./assets/audio/sfx/purchase.done-1.wav?v=3c04e69f"
+    ],
+    "revive": [
+      "./assets/audio/sfx/revive-1.wav?v=aee9e888"
+    ],
+    "heartbeat": [
+      "./assets/audio/sfx/heartbeat-1.wav?v=ddaa202b"
+    ]
+  },
+  "music": {
+    "battle": {
+      "file": "./assets/audio/music/battle.mp3?v=b5477a4c",
+      "loopStart": 1,
+      "loopEnd": 109
+    },
+    "boss": {
+      "file": "./assets/audio/music/boss.mp3?v=4268e23d",
+      "loopStart": 1,
+      "loopEnd": 124.42859
+    },
+    "menu": {
+      "file": "./assets/audio/music/menu.mp3?v=7915afde",
+      "loopStart": 1,
+      "loopEnd": 137.97433
+    }
+  },
+  "stings": {
+    "victory": {
+      "file": "./assets/audio/music/sting-victory.mp3?v=af803e7d"
+    },
+    "bossDefeated": {
+      "file": "./assets/audio/music/sting-bossDefeated.mp3?v=4094efc1"
+    },
+    "defeat": {
+      "file": "./assets/audio/music/sting-defeat.mp3?v=a2cba90c"
+    }
+  }
 }

@@ -113,3 +113,4 @@
 - When a boss feels weaker after a knockback-only change, compare authored stats, actual spawn HP and damage/status handling against the deployed baseline before changing balance. Keep attack-phase knockback resistance independent from HP, damage and other phases.
 
 - Fixed mobile sticks near physical screen edges invite system gestures, especially under CSS rotation. Anchor each stick at the initial touch in its logical gameplay half, preserve pointer ownership, and verify rotated iframe coordinates plus cancellation before release.
+- A Phaser scene keeps its `events` emitter across restarts. Anything a scene adds with `this.events.on` in `create()` must come off at shutdown, or each "play again" stacks one more listener (the boss-defeated moment played 10 times after 10 runs). Test it by binding, emitting `shutdown`, and binding again.

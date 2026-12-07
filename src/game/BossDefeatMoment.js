@@ -13,3 +13,12 @@ export function bossDefeatedMoment(scene) {
   scene.quips?.say?.('bossDefeated');
   scene.heroAnimator?.cheer?.(BOSS_DEFEAT_POSE_MS);
 }
+
+// Phaser keeps a scene's event emitter across restarts, so the listener added in
+// create() comes off at shutdown; otherwise every "play again" adds one more and a
+// single boss death plays the moment once per run played.
+export function bindBossDefeatedMoment(scene) {
+  const onDefeat = () => bossDefeatedMoment(scene);
+  scene.events.on('boss-defeated', onDefeat);
+  scene.events.once('shutdown', () => scene.events.off('boss-defeated', onDefeat));
+}

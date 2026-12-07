@@ -6,7 +6,7 @@ import test from 'node:test';
 import { CHARACTER_ART } from '../src/config/assets.js';
 import { HEROES } from '../src/data/heroes.js';
 import { QUIPS, QUIP_EVENTS } from '../src/data/quips.js';
-import { BOSS_DEFEAT_HITSTOP_MS, BOSS_DEFEAT_POSE_MS, bossDefeatedMoment } from '../src/game/BossDefeatMoment.js';
+import { BOSS_DEFEAT_HITSTOP_MS, BOSS_DEFEAT_POSE_MS, bindBossDefeatedMoment, bossDefeatedMoment } from '../src/game/BossDefeatMoment.js';
 import { HeroAnimator, glanceSteps, heroAnimationKey } from '../src/game/HeroAnimator.js';
 import { HeroQuips, KillStreak, QuipPolicy } from '../src/game/HeroQuips.js';
 import { enemyName } from '../src/ui/i18n.js';
@@ -88,6 +88,20 @@ test('the boss falls: hit-stop, flash, banner, sound, a line and the victory pos
   bossDefeatedMoment({ ...scene, reducedEffects: true, ui: { ...scene.ui, i18n: { lang: 'en' } } });
   assert.deepEqual(log.slice(0, 2), [['hitStop', 120], ['banner', 'BOSS DEFEATED']], 'no flash with effects reduced');
   assert.doesNotThrow(() => bossDefeatedMoment({}), 'a bare scene (tests) is fine');
+});
+
+test('playing again does not stack the boss-defeated moment: one death, one sting', async () => {
+  const { EventEmitter } = await import('node:events');
+  let stings = 0;
+  const scene = { events: new EventEmitter(), sounds: { bossDefeated: () => { stings += 1; } } };
+  for (let run = 0; run < 3; run += 1) {
+    bindBossDefeatedMoment(scene);
+    scene.events.emit('shutdown');
+  }
+  bindBossDefeatedMoment(scene);
+  scene.events.emit('boss-defeated');
+  assert.equal(scene.events.listenerCount('boss-defeated'), 1);
+  assert.equal(stings, 1);
 });
 
 test('a hit-stop holds the run clock: no time counted, every deadline moved by the pause', () => {

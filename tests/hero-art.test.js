@@ -18,7 +18,7 @@ import { PLAYER_DISPLAY_HEIGHT, playerHitboxGeometry } from '../src/game/PlayerH
 globalThis.Phaser = { Scene: class {}, BlendModes: { ADD: 1 }, Math: { Linear: (a, b, t) => a + (b - a) * t } };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js?build=20261207s');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261207t');
 
 const manifestOf = (id) => JSON.parse(fs.readFileSync(new URL(`../assets/characters/${id}/manifest.json`, import.meta.url)));
 const close = (a, b) => Math.abs(a - b) < 1e-9;
