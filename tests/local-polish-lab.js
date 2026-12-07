@@ -1,5 +1,7 @@
 import { NORMAL_UPGRADES } from '../src/data/upgrades.js';
 import { BOSSES } from '../src/data/enemies.js';
+import { PREMIUM_SKINS } from '../src/data/skins.js';
+import { WEAPONS } from '../src/data/weapons.js';
 import { reviveFixture } from './helpers/revive-fixture.js';
 
 export function installLocalLab(game, ui, profile) {
@@ -110,11 +112,48 @@ export function installLocalLab(game, ui, profile) {
       scene.state.hp = 0; void scene.endRun(false); bar.style.display = 'none';
     }, 7000);
   });
-  new MutationObserver(() => {
-    if (document.getElementById('result-modal').classList.contains('hidden')) bar.style.display = 'flex';
-  }).observe(document.getElementById('result-modal'), { attributes: true, attributeFilter: ['class'] });
+  // Try any gun and any premium skin without buying it: the run restarts as that
+  // skin's hero. Laboratory only; nothing is bought, granted or saved.
+  const refreshers = [];
+  const picker = (label, options, selected, choose) => {
+    const node = document.createElement('select');
+    node.setAttribute('aria-label', label);
+    node.style.cssText = 'border:1px solid #657184;border-radius:5px;padding:5px 6px;background:#242936;color:#fff;font:inherit';
+    node.append(...options.map(([value, text]) => new Option(text, value)));
+    // Always show what the run in play actually uses.
+    const refresh = (selection = current()?.selection || {}) => { node.value = selected(selection) ?? ''; };
+    refreshers.push(refresh);
+    node.addEventListener('pointerdown', () => refresh());
+    node.addEventListener('focus', () => refresh());
+    node.onchange = () => {
+      const scene = current();
+      if (!ready()) { message.textContent = 'Эхлээд тоглолтоо эхлүүлнэ үү.'; refreshers.forEach((sync) => sync()); return; }
+      const next = choose(node.value, scene.selection);
+      game.scene.start('game', next);
+      refreshers.forEach((sync) => sync(next));
+      const skin = PREMIUM_SKINS[next.skinId];
+      message.textContent = `TEST: ${WEAPONS[next.weaponId].nameMn}${skin ? ` · ${skin.nameMn} (худалдан авалтгүй)` : ''}`;
+    };
+    bar.append(node);
+    return node;
+  };
+  picker('Буу', Object.values(WEAPONS).map((weapon) => [weapon.id, weapon.nameMn]),
+    (selection) => selection.weaponId, (weaponId, selection) => ({ ...selection, weaponId }));
+  picker('Skin', [['', 'Skin-гүй'], ...Object.values(PREMIUM_SKINS).map((skin) => [skin.id, skin.nameMn])],
+    (selection) => selection.skinId, (skinId, selection) => ({ ...selection, skinId: skinId || null, heroId: PREMIUM_SKINS[skinId]?.heroId ?? selection.heroId }));
+  // Shown only during a run: on the loadout menu it would cover the start button.
+  const hidden = (id) => document.getElementById(id).classList.contains('hidden');
+  const syncBar = () => {
+    const show = hidden('menu') && hidden('result-modal');
+    bar.style.display = show ? 'flex' : 'none';
+    // A new run has its scene a moment after the menu closes.
+    if (show) setTimeout(() => refreshers.forEach((sync) => sync()), 300);
+  };
+  const watch = new MutationObserver(syncBar);
+  for (const id of ['menu', 'result-modal']) watch.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] });
   const online = document.createElement('button'); online.textContent = 'Restore network';
   online.onclick = () => { platform.submitScore = async () => ({ success: true }); message.textContent = 'TEST: сүлжээ сэргэлээ. Рекордын Retry товчийг дар.'; };
   bar.append(online, message);
   document.getElementById('app').append(bar);
+  syncBar();
 }
