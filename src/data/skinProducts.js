@@ -42,11 +42,17 @@ export const SKIN_STORE_CATALOG = Object.freeze({
   ]),
 });
 
+// The 2026-12-03 catalog (CONTINUE_STORE_VERSION) also lists a one-life product
+// the platform no longer accepts. Current platform builds skip it and older ones
+// may still return it; neither may close the skin shop. Lives are paid directly
+// in the wallet now (ReviveCommerce), never through this catalog.
+const LEGACY_LIFE_PRODUCT_ID = 'continue:one-life';
+
 export function matchesSkinCatalog(catalog) {
   if (![SKIN_STORE_VERSION, CONTINUE_STORE_VERSION].includes(catalog?.version) || !Array.isArray(catalog.products)) return false;
-  const expectedLength = SKIN_STORE_CATALOG.products.length + (catalog.version === CONTINUE_STORE_VERSION ? 1 : 0);
-  if (catalog.products.length !== expectedLength) return false;
-  const products = new Map(catalog.products.map((product) => [product.id, product]));
+  const skins = catalog.products.filter((product) => product?.id !== LEGACY_LIFE_PRODUCT_ID);
+  if (skins.length !== SKIN_STORE_CATALOG.products.length) return false;
+  const products = new Map(skins.map((product) => [product.id, product]));
   return SKIN_STORE_CATALOG.products.every((expected) => {
     const actual = products.get(expected.id);
     return actual?.amount === expected.amount && (!actual.kind || actual.kind === 'durable') && Array.isArray(actual.grants)

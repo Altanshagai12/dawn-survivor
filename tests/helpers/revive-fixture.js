@@ -1,48 +1,26 @@
-import { REVIVE_PRODUCT, ReviveCommerce } from '../../src/commerce/ReviveCommerce.js?build=20261203c';
+import { ReviveCommerce } from '../../src/commerce/ReviveCommerce.js?build=20261207a';
 
-export function reviveFixture(wallet = async () => ({ success: true })) {
-  const state = { balance: 0, charged: 0, orders: [], consumed: new Set(), failComplete: false, loseConsumeReply: false };
-  const error = (code) => { throw Object.assign(new Error(code), { code }); };
+// In-memory stand-in for the host wallet. Like the platform, a charge is
+// deduped by its idempotency key: a repeat with the same key returns the
+// existing charge and never debits again. `wallet` plays the player's answer:
+// it throws to decline/cancel, or returns { loseReply: true } to drop the reply.
+export function reviveFixture(wallet = async () => ({})) {
+  const state = { charged: 0, charges: new Map(), calls: [], canPay: true };
   const platform = {
     config: { language: 'mn' },
+    canPay: () => state.canPay,
     async requestPayment(amount, reason, opts) {
+      state.calls.push({ amount, reason, opts });
+      const existing = state.charges.get(opts?.idempotencyKey);
+      if (existing) return existing;
       const answer = await wallet(amount, reason, opts);
-      const order = state.orders.find((o) => o.idempotencyKey === opts.idempotencyKey);
-      if (answer.success && !order.paid) { order.paid = true; state.charged += amount; }
-      if (answer.loseReply) throw new Error('REQUEST_TIMEOUT');
-      return answer;
+      const receipt = { type: 'PAYMENT_SUCCESS', success: true, receiptToken: `receipt-${state.charges.size}`,
+        settled: opts?.autoSettle === true };
+      state.charges.set(opts?.idempotencyKey, receipt);
+      state.charged += amount;
+      if (answer?.loseReply) throw new Error('Payment confirmation timeout');
+      return receipt;
     },
   };
-  const request = async (path, body) => {
-    if (path === '/consume') {
-      if (!state.consumed.has(body.context_id)) {
-        if (!state.balance) error('NO_CREDIT');
-        state.balance--; state.consumed.add(body.context_id);
-      }
-      if (state.loseConsumeReply) { state.loseConsumeReply = false; error('store-unavailable'); }
-      return { consumed: true, grant: body.grant, contextId: body.context_id };
-    }
-    if (path === '/state') return {
-      ready: true, catalog: { products: [REVIVE_PRODUCT] }, balances: { 'continue:life': state.balance },
-      pendingOrder: state.orders.find((o) => ['awaiting_payment', 'charged'].includes(o.status)),
-    };
-    if (path === '/orders') {
-      const id = `order-${state.orders.length}`;
-      const order = { ...REVIVE_PRODUCT, id, productId: REVIVE_PRODUCT.id, status: 'awaiting_payment', idempotencyKey: `commerce:v1:${id}` };
-      state.orders.push(order); return order;
-    }
-    const order = state.orders.find((o) => path.includes(`/${o.id}/`));
-    if (path.endsWith('/cancel')) {
-      if (order.paid) error('ORDER_ALREADY_PAID');
-      order.status = 'cancelled'; return order;
-    }
-    if (!order?.paid) error('PAYMENT_NOT_FOUND');
-    if (state.failComplete) error('store-unavailable');
-    if (order.status !== 'completed') {
-      order.status = 'completed';
-      if (order.productId === REVIVE_PRODUCT.id) state.balance++;
-    }
-    return { order, balances: { 'continue:life': state.balance } };
-  };
-  return { state, platform, request, commerce: new ReviveCommerce({ platform, request }) };
+  return { state, platform, commerce: new ReviveCommerce({ platform }) };
 }

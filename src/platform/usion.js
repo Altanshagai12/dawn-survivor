@@ -21,6 +21,7 @@ function localAdapter() {
     },
     async friends() { return []; },
     async hasCredits() { return false; },
+    canPay() { return false; },
     getAuthToken() { return null; },
     async requestPayment() { throw new Error('Usion wallet is unavailable outside the host'); },
     async shareToFeed() { throw new Error('share-unavailable'); },
@@ -59,6 +60,14 @@ export async function initPlatform() {
     },
     async hasCredits(amount) {
       try { return await window.Usion.wallet.hasCredits(amount); } catch { return false; }
+    },
+    // A signed-in player in a host whose SDK settles payments itself (SDK >= 2.44
+    // adds wallet.settle with autoSettle). Without settling, a charge is only a
+    // hold the platform refunds after 72 hours.
+    canPay() {
+      const wallet = window.Usion.wallet;
+      return this.embedded && window.Usion.user?.getAuthState?.()?.status === 'authenticated'
+        && typeof wallet?.requestPayment === 'function' && typeof wallet?.settle === 'function';
     },
     async requestPayment(amount, reason, options) {
       return window.Usion.wallet.requestPayment(amount, reason, options);

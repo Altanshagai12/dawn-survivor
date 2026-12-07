@@ -1,4 +1,4 @@
-import { SKIN_STORE_CATALOG } from '../src/data/skinProducts.js?build=20260903d';
+import { SKIN_STORE_CATALOG } from '../src/data/skinProducts.js?build=20261207a';
 
 // Review/register this document through the Usions service-owner catalog API.
 // This command never reads credentials, makes requests, or changes a wallet.

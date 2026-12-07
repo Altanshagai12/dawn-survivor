@@ -3,126 +3,126 @@ import assert from 'node:assert/strict';
 import { reviveFixture } from './helpers/revive-fixture.js';
 import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js?build=20261203b';
 import { resultShareData } from '../src/platform/ResultShare.js?build=20261203b';
-import { ReviveCommerce, REVIVE_PRODUCT } from '../src/commerce/ReviveCommerce.js?build=20261203c';
-import { matchesSkinCatalog, SKIN_STORE_CATALOG, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261203b';
+import { REVIVE_PRICE, reviveKey } from '../src/commerce/ReviveCommerce.js?build=20261207a';
+import { matchesSkinCatalog, SKIN_STORE_CATALOG, SKIN_STORE_VERSION, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261207a';
+import { initPlatform } from '../src/platform/usion.js?build=20261207a';
 const run = '74163381-736b-4aaf-9c28-f2e0e6dc634b';
+// The one-life product the 2026-12-03 catalog stored, before lives moved to direct wallet payments.
+const LEGACY_LIFE = { id: 'continue:one-life', name: 'Dawn Survivor · 1 life', amount: 500, kind: 'consumable', grants: ['continue:life'] };
 
-test('simultaneous continuation taps and repeat responses debit exactly 500 and consume one life', async () => {
+test('simultaneous taps and repeated presses for one run charge 500 once and settle it', async () => {
   const f = reviveFixture();
-  await Promise.all(Array.from({ length: 10 }, () => f.commerce.continueRun(run)));
-  await f.commerce.continueRun(run);
-  assert.equal(f.state.charged, 500); assert.equal(f.state.orders.length, 1);
-  assert.equal(f.state.balance, 0); assert.equal(f.state.consumed.size, 1);
+  const answers = await Promise.all(Array.from({ length: 10 }, () => f.commerce.continueRun(run)));
+  answers.push(await f.commerce.continueRun(run));
+  assert.equal(f.state.charged, REVIVE_PRICE); assert.equal(f.state.charges.size, 1);
+  assert.equal(f.state.calls.length, 2);
+  assert.ok(answers.every((answer) => answer.receiptToken === 'receipt-0' && answer.settled === true));
+  for (const { amount, reason, opts } of f.state.calls) {
+    assert.equal(amount, 500); assert.match(reason, /Dawn Survivor/);
+    assert.deepEqual(opts, { idempotencyKey: reviveKey(run), autoSettle: true });
+  }
+  // The platform reserves commerce:* keys for its own store orders.
+  assert.ok(!reviveKey(run).startsWith('commerce:'));
 });
-test('cancel, forged SDK success and server outage do not grant life', async () => {
-  const cancelled = reviveFixture(async () => { throw Object.assign(new Error('cancel'), { code: 'CANCELLED' }); });
-  await assert.rejects(cancelled.commerce.continueRun(run), { code: 'payment-cancelled' });
-  assert.equal(cancelled.state.charged, 0); assert.equal(cancelled.state.consumed.size, 0);
-  const offline = reviveFixture(); offline.state.failComplete = true;
-  await assert.rejects(offline.commerce.continueRun(run));
-  assert.equal(offline.state.consumed.size, 0);
-  offline.state.failComplete = false;
-  await offline.commerce.continueRun(run); assert.equal(offline.state.charged, 500);
-  const forged = reviveFixture(); forged.platform.requestPayment = async () => ({ success: true });
-  await assert.rejects(forged.commerce.continueRun(run), { code: 'PAYMENT_NOT_FOUND' });
-  assert.equal(forged.state.consumed.size, 0);
+
+test('a cancel or decline never revives, and a declined run can still pay after a top-up', async () => {
+  const cases = [['User cancelled', 'payment-cancelled'], ['Insufficient credits', 'insufficient-credits'], ['Payment failed', 'payment-incomplete']];
+  for (const [message, code] of cases) {
+    const f = reviveFixture(async () => { throw new Error(message); });
+    await assert.rejects(f.commerce.continueRun(run), { code });
+    assert.equal(f.state.charged, 0); assert.equal(f.state.charges.size, 0);
+  }
+  let toppedUp = false;
+  const later = reviveFixture(async () => { if (!toppedUp) throw new Error('Insufficient credits'); return {}; });
+  await assert.rejects(later.commerce.continueRun(run), { code: 'insufficient-credits' });
+  toppedUp = true;
+  await later.commerce.continueRun(run);
+  assert.equal(later.state.charged, 500);
 });
-test('lost wallet callback or consume response recovers without charging again', async () => {
-  const f = reviveFixture(async () => ({ success: true, loseReply: true }));
-  f.state.loseConsumeReply = true;
-  await assert.rejects(f.commerce.continueRun(run));
-  await f.commerce.continueRun(run);
-  assert.equal(f.state.charged, 500); assert.equal(f.state.consumed.size, 1);
+
+test('a lost wallet reply is retried with the same key and never charges twice', async () => {
+  let first = true;
+  const f = reviveFixture(async () => { if (first) { first = false; return { loseReply: true }; } return {}; });
+  await assert.rejects(f.commerce.continueRun(run), { code: 'payment-incomplete' });
+  const answer = await f.commerce.continueRun(run);
+  assert.equal(answer.receiptToken, 'receipt-0');
+  assert.equal(f.state.charged, 500); assert.equal(f.state.charges.size, 1);
 });
-test('a banked paid life survives a client restart and never opens the wallet', async () => {
+
+test('the paid life is offered only where the host can take and settle a payment', async () => {
   const f = reviveFixture(async () => { throw new Error('must not pay'); });
-  f.state.balance = 1;
-  const client = new ReviveCommerce({ platform: f.platform, request: f.request });
-  await client.continueRun(run);
-  assert.equal(f.state.charged, 0); assert.equal(f.state.balance, 0);
+  f.state.canPay = false;
+  assert.equal(f.commerce.available(), false);
+  await assert.rejects(f.commerce.continueRun(run), { code: 'purchase-unavailable' });
+  f.platform.canPay = () => { throw new Error('host gone'); };
+  assert.equal(f.commerce.available(), false);
+  f.platform.canPay = () => true;
+  await assert.rejects(f.commerce.continueRun(''), { code: 'purchase-unavailable' });
+  assert.equal(f.state.calls.length, 0);
 });
 
-test('paid continuation is offered only with a banked life or a configured matching catalog', async () => {
-  const f = reviveFixture();
-  assert.equal(await f.commerce.available(), true);
-  assert.equal(f.state.orders.length, 0); assert.equal(f.state.charged, 0);
-  for (const state of [{ready:false}, {ready:true,catalog:{products:[]}}, {ready:true,catalog:{products:[{...REVIVE_PRODUCT,amount:1}]}}]) {
-    const client = new ReviveCommerce({platform:f.platform,request:async()=>state});
-    assert.equal(await client.available(), false);
-  }
-  assert.equal(await new ReviveCommerce({platform:f.platform,request:async()=>({ready:false,balances:{'continue:life':1}})}).available(),true);
-  assert.equal(await new ReviveCommerce({platform:f.platform,request:async()=>{throw new Error('offline')}}).available(),false);
-});
-test('a changed price, durable product, or wrong grant cannot request payment', () => {
-  const f = reviveFixture();
-  for (const change of [{ amount: 501 }, { kind: 'durable' }, { grants: ['other'] }]) {
-    assert.throws(() => f.commerce.validate({ ...REVIVE_PRODUCT, ...change }));
-  }
-});
-
-test('an unpaid skin order needs explicit exact-order cancellation before buying a life', async () => {
-  const f = reviveFixture();
-  const skin = { id: 'old-skin', productId: 'weapon:crossbow:hina-void-lotus', status: 'awaiting_payment' };
-  f.state.orders.push(skin);
-  for (const replacePendingId of [undefined, 'different-order']) {
-    await assert.rejects(f.commerce.continueRun(run, { replacePendingId }), { code: 'ORDER_PENDING', orderId: skin.id });
-    assert.equal(skin.status, 'awaiting_payment'); assert.equal(f.state.charged, 0);
-  }
-  await f.commerce.continueRun(run, { replacePendingId: skin.id });
-  assert.equal(skin.status, 'cancelled'); assert.equal(f.state.charged, 500);
-  assert.equal(f.state.consumed.size, 1);
-});
-
-test('replacing a paid skin recovers ownership instead of cancelling or consuming it as a life', async () => {
-  const f = reviveFixture();
-  const skin = { id: 'paid-skin', productId: 'weapon:crossbow:hina-void-lotus', status: 'awaiting_payment', paid: true };
-  f.state.orders.push(skin);
-  await f.commerce.continueRun(run, { replacePendingId: skin.id });
-  assert.equal(skin.status, 'completed'); assert.equal(f.state.charged, 500);
-  assert.equal(f.state.balance, 0); assert.equal(f.state.consumed.size, 1);
-});
-
-test('payment winning a cancellation race is recovered without losing the purchased skin', async () => {
-  const f = reviveFixture();
-  const skin = { id: 'racing-skin', productId: 'weapon:crossbow:hina-void-lotus', status: 'awaiting_payment' };
-  f.state.orders.push(skin);
-  f.commerce.request = async (path, body) => {
-    if (path === '/orders/racing-skin/cancel') skin.paid = true;
-    return f.request(path, body);
+test('the platform can pay only for a signed-in player whose SDK settles', async (t) => {
+  const previous = globalThis.window;
+  t.after(() => { globalThis.window = previous; });
+  const sdk = {
+    config: {}, init: async (callback) => callback({ serviceId: 'dawn-fixture', language: 'mn' }),
+    user: { getAuthState: () => ({ status: 'authenticated', userId: 'u1' }) },
+    wallet: { requestPayment: async () => ({}), settle: async () => 'settled' },
   };
-  await f.commerce.continueRun(run, { replacePendingId: skin.id });
-  assert.equal(skin.status, 'completed'); assert.equal(f.state.charged, 500);
+  globalThis.window = { Usion: sdk, parent: {} };
+  const platform = await initPlatform();
+  assert.equal(platform.canPay(), true);
+  sdk.user.getAuthState = () => ({ status: 'guest', userId: null });
+  assert.equal(platform.canPay(), false);
+  sdk.user.getAuthState = () => ({ status: 'authenticated', userId: 'u1' });
+  delete sdk.wallet.settle; // An SDK before 2.44 would leave the charge as a hold.
+  assert.equal(platform.canPay(), false);
 });
 
-test('result UI requires a separate clearly labelled press to replace the pending order', async () => {
-  const { ResultActions } = await import('../src/ui/ResultActions.js?build=20261203c');
+test('result screen shows the life only when payable and revives once the payment resolves', async () => {
+  const { ResultActions } = await import('../src/ui/ResultActions.js?build=20261207a');
   const previous = globalThis.document;
   const elements = new Map();
   const element = (id) => {
-    if (!elements.has(id)) elements.set(id, { textContent: '', disabled: false,
-      setAttribute() {}, classList: { add() {}, remove() {} } });
+    if (!elements.has(id)) {
+      const classes = new Set(['hidden']);
+      elements.set(id, { textContent: '', disabled: false, classes, setAttribute() {}, classList: {
+        add: (name) => classes.add(name), remove: (name) => classes.delete(name),
+        toggle: (name, force) => { if (force) classes.add(name); else classes.delete(name); return force; },
+      } });
+    }
     return elements.get(id);
   };
   globalThis.document = { getElementById: element };
   try {
-    const calls = []; let revived = 0;
     const ui = { i18n: { lang: 'mn' }, el: { 'again-button': element('again'), 'menu-button': element('menu') } };
     const actions = new ResultActions(ui);
-    actions.show({ result: {}, platform: {}, runId: run, canRevive: true,
-      onRevive: () => revived++, commerce: { available: async () => true,
-        async continueRun(id, options) {
-          calls.push(options);
-          if (!options.replacePendingId) throw Object.assign(new Error('pending'), { code: 'ORDER_PENDING', orderId: 'old-skin' });
-        } } });
+    let revived = 0;
+    const show = (commerce, canRevive = true) => actions.show({ result: {}, platform: {}, runId: run, canRevive,
+      onRevive: () => revived++, commerce });
+    show({ available: () => false });
+    assert.ok(element('revive-button').classes.has('hidden'));
+    show({ available: () => true }, false);
+    assert.ok(element('revive-button').classes.has('hidden'));
+
+    const seen = [];
+    show({ available: () => true, async continueRun(id) {
+      seen.push(id);
+      if (seen.length === 1) throw Object.assign(new Error('poor'), { code: 'insufficient-credits' });
+      return { receiptToken: 'receipt-0' };
+    } });
+    assert.ok(!element('revive-button').classes.has('hidden'));
+    assert.ok(!element('revive-note').classes.has('hidden'));
     await element('revive-button').onclick();
-    assert.equal(calls.length, 1); assert.equal(calls[0].replacePendingId, undefined);
-    assert.match(element('revive-button').textContent, /Өмнөх захиалгыг цуцлаад/);
     assert.equal(revived, 0);
+    assert.match(element('result-action-status').textContent, /үлдэгдэл хүрэлцэхгүй/);
+    assert.equal(element('revive-button').disabled, false);
     await element('revive-button').onclick();
-    assert.equal(calls[1].replacePendingId, 'old-skin'); assert.equal(revived, 1);
+    assert.deepEqual(seen, [run, run]); assert.equal(revived, 1);
     actions.clear();
   } finally { globalThis.document = previous; }
 });
+
 test('continuation records one run and only new kills; the later win counts once', () => {
   const profile = { runs: 10, wins: 3, totalKills: 1000 }, ledger = {};
   accountRunResult(profile, { won: false, kills: 25 }, ledger);
@@ -145,10 +145,15 @@ test('feed payload contains actual survival and level with a stable retry id and
   assert.ok(payload.text.length < 1000); assert.ok(payload.card.subtitle.length < 60);
 });
 
-test('adding the life preserves all existing single and bundle skin products', () => {
+test('the skin shop opens whether the platform skips or still returns the old life product', () => {
+  const skins = SKIN_STORE_CATALOG.products;
   assert.equal(matchesSkinCatalog(SKIN_STORE_CATALOG), true);
-  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [...SKIN_STORE_CATALOG.products, REVIVE_PRODUCT] }), true);
-  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [REVIVE_PRODUCT] }), false);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: skins }), true);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [...skins, LEGACY_LIFE] }), true);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [LEGACY_LIFE] }), false);
+  assert.equal(matchesSkinCatalog({ version: SKIN_STORE_VERSION, products: skins.slice(1) }), false);
+  assert.equal(matchesSkinCatalog({ version: CONTINUE_STORE_VERSION, products: [...skins, { id: 'other', amount: 1, grants: ['x'] }] }), false);
+  assert.equal(matchesSkinCatalog({ version: 'unknown', products: skins }), false);
 });
 
 test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {

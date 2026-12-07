@@ -1,5 +1,5 @@
-import { hasWeaponSkinAccess } from '../data/weaponSkins.js?build=20261203b';
-import { SKIN_PRICE_MNT, SKIN_BUNDLE_PRICE_MNT } from '../data/skinProducts.js?build=20261203b';
+import { hasWeaponSkinAccess } from '../data/weaponSkins.js?build=20261207a';
+import { SKIN_PRICE_MNT, SKIN_BUNDLE_PRICE_MNT } from '../data/skinProducts.js?build=20261207a';
 
 const COPY = {
   en: {

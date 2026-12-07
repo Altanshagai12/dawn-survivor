@@ -32,16 +32,12 @@ export class ResultActions {
     const data = resultShareData(result, this.ui.i18n.lang);
     const reviveLabel = mn ? '1 амь аваад үргэлжлүүлэх · 500₮' : 'Continue with 1 life · 500₮';
     this.revive.textContent = reviveLabel;
-    this.note.textContent = mn ? 'Нэг тоглолтод 1 удаа · Авсан амь байвал шууд ашиглана' : 'Once per run · Uses a saved life first';
+    this.note.textContent = mn ? 'Нэг тоглолтод 1 удаа' : 'Once per run';
     // Do not advertise an unusable paid action outside the host, for guests,
-    // or while this service's owner has not enabled the life in its catalog.
-    this.revive.classList.add('hidden');
-    this.note.classList.add('hidden');
-    if (canRevive) void commerce?.available?.().then((available) => {
-      if (this.session !== session || !available) return;
-      this.revive.classList.remove('hidden');
-      this.note.classList.remove('hidden');
-    });
+    // or where the host's SDK cannot settle the payment.
+    const offered = canRevive && commerce?.available?.() === true;
+    this.revive.classList.toggle('hidden', !offered);
+    this.note.classList.toggle('hidden', !offered);
     this.share.classList.remove('hidden');
     this.share.textContent = mn ? 'Сүүлийн 5 сек-ийг хуваалцах' : 'Share last 5 seconds';
     this.share.onclick = async () => {
@@ -72,20 +68,15 @@ export class ResultActions {
     this.revive.onclick = async () => {
       if (this.revive.disabled || !canRevive) return;
       this.lock(true);
-      this.status.textContent = mn ? 'Төлбөр шалгаж байна…' : 'Checking payment…';
+      this.status.textContent = mn ? 'Төлбөр хүлээж байна…' : 'Waiting for payment…';
       try {
-        await commerce.continueRun(runId, { replacePendingId: session.replacePendingId });
-        if (this.session === session) onRevive();
+        await commerce.continueRun(runId);
+        if (this.session === session) { this.status.textContent = ''; onRevive(); }
       } catch (error) {
         if (this.session !== session) return;
-        session.replacePendingId = error.code === 'ORDER_PENDING' ? error.orderId : null;
-        this.revive.textContent = session.replacePendingId
-          ? (mn ? 'Өмнөх захиалгыг цуцлаад үргэлжлүүлэх · 500₮' : 'Cancel previous order and continue · 500₮')
-          : reviveLabel;
-        const cancelled = error.code === 'payment-cancelled';
-        this.status.textContent = cancelled ? '' : error.code === 'ORDER_PENDING'
-          ? (mn ? 'Дуусаагүй захиалга байна. Дээрх товчоор төлөгдөөгүй захиалгаа цуцалж болно. Авсан skin хэвээр үлдэнэ.' : 'An unfinished order is open. Use the button above to cancel it if unpaid. Purchased skins are preserved.')
-          : (mn ? 'Үргэлжлүүлж чадсангүй. Дахин шалгахдаа давхар төлбөр авахгүй.' : 'Could not continue. Retry safely without a duplicate charge.');
+        this.status.textContent = error.code === 'payment-cancelled' ? ''
+          : error.code === 'insufficient-credits' ? (mn ? 'Хэтэвчний үлдэгдэл хүрэлцэхгүй байна.' : 'Not enough credits in your wallet.')
+          : (mn ? 'Үргэлжлүүлж чадсангүй. Дахин оролдоход давхар төлбөр авахгүй.' : 'Could not continue. Retrying never charges twice.');
       } finally {
         if (this.session === session) { this.lock(false); this.share.disabled = !!session.shared; }
       }

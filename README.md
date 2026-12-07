@@ -106,15 +106,31 @@ Usions commerce API**, not a new Vercel/Railway game service. Deployment order:
 
 1. Deploy the platform commerce/order endpoints, reserved-key wallet binding and
    indexes, including settlement's exact user/amount/service validation.
-2. Generate the game-owned catalog using `node scripts/print-store-catalog.mjs` after deploying the consumable commerce backend. This preserves all skins and adds the 500₮ life; the legacy `print-skin-catalog.mjs` exports only skins.
-   It contains 32 individual products, 8 bundles and 1 consumable life. As this service's owner,
+2. Generate the game-owned catalog with `node scripts/print-skin-catalog.mjs`
+   (32 individual products and 8 bundles). As this service's owner,
    PUT that JSON to `/commerce/{serviceId}/catalog` using existing service-owner
    authentication (a games-only agent token cannot authorize this endpoint).
-   No game catalog data belongs in the platform repository.
+   No game catalog data belongs in the platform repository. The catalog stored on
+   2026-12-03 (`weapon-store-20261203-v2`) also lists a one-life product the
+   platform no longer accepts; `matchesSkinCatalog` ignores it whether or not the
+   platform returns it, so the shop stays open until that catalog is replaced.
 3. Verify the authenticated `/commerce/{serviceId}/state` response reports the
    exact version, 500/1000 prices and grants from `src/data/skinProducts.js`.
 4. Deploy the game and verify mobile/web previews and free gameplay. Any real
    purchase test needs the user's explicit amount confirmation; do not auto-charge.
+
+### Paid continuation (500₮ → 1 life)
+
+One continuation per run, sold directly in the wallet — no catalog product, no
+order and no game server. A life is used up the moment it is delivered, which is
+the case the platform documents for `requestPayment(amount, reason, {
+idempotencyKey, autoSettle: true })` (SDK ≥ 2.44): the SDK settles the charge so
+the creator is paid, and a resolved promise means the player paid
+(`src/commerce/ReviveCommerce.js`). The key is `dawn-revive:<runId>`, so taps,
+retries and a lost reply all reuse one charge per run. The button shows only for
+a signed-in player whose host SDK has `wallet.settle`; guests, standalone play
+and older SDKs never see it. A consumable platform product was tried on
+2026-12-03 and reverted on the platform the same evening.
 
 The client fails closed when identity/backend/catalog validation is unavailable,
 while free gameplay and image/audio previews still work. `requestPayment` uses

@@ -303,9 +303,9 @@ test('each premium skin remixes all core weapon visuals and audio without changi
 
 test('weapon selection renders independent carousel art and starts the selected weapon skin', async () => {
   const controller = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/WeaponLoadoutController.js?build=20261203b', import.meta.url), 'utf8'));
+    new URL('../src/ui/WeaponLoadoutController.js?build=20261207a', import.meta.url), 'utf8'));
   const ui = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/UIController.js?build=20261203c', import.meta.url), 'utf8'));
+    new URL('../src/ui/UIController.js?build=20261207a', import.meta.url), 'utf8'));
   assert.match(controller, /this\.previewSkin\(weapon\.id\)/);
   assert.match(controller, /weaponArtForSkin\(options\[/);
   assert.match(controller, /setWeaponSkin\(this\.profile, weaponId,/);
@@ -341,7 +341,7 @@ test('legacy pack endpoint retains its original receipt amounts', async () => {
 
 test('weapon carousel exposes previews and delegates explicit checkout to the weapon modal', async () => {
   const html = await import('node:fs/promises').then(({ readFile }) => readFile(new URL('../index.html', import.meta.url), 'utf8'));
-  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261203b', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261207a', import.meta.url), 'utf8');
   assert.match(html, /id="weapon-list" class="weapon-grid"/);
   assert.doesNotMatch(html, /id="skin-(?:list|preview|action|modal)"/);
   assert.match(controller, /bindSkinSwipe\(stage,/);

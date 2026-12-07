@@ -55,11 +55,11 @@ of this release. Production release validation is recorded below.
   wallet screen. Three seconds of invulnerability allows safe re-entry.
 - Continued runs use the ordinary survival/level leaderboard. Profile run/kills
   counters count a continued game only once; quit and victory do not offer revive.
-- The server freezes the catalog price in an order, verifies the actual wallet
-  debit, settles via the existing wallet flow, and banks one consumable credit.
-  A transaction consumes one credit per user/service/grant/run UUID. Lost replies
-  reuse the same order / consume receipt. An unconsumed paid credit remains on the
-  account if the game closes. The running world's state is not saved across reloads.
+- Paid directly in the wallet with `requestPayment(500, …, { idempotencyKey:
+  'dawn-revive:<runId>', autoSettle: true })`: the SDK settles the charge, a
+  resolved promise means the player paid. Retries and lost replies reuse the one
+  charge per run. If the game closes after paying and before the life is applied,
+  that life is lost; the running world's state is not saved across reloads.
 - `?lang=mn&lab=1` → start → **Lose · demo 500₮** → try share / revive. All lab
   dialogs are marked LOCAL DEMO; no real money, posts, or leaderboard writes.
   Normal standalone localhost play cannot invoke a real host wallet/feed.
@@ -69,26 +69,12 @@ of this release. Production release validation is recorded below.
 
 ### Production release validation
 
-1. Ship the platform's consumable commerce support from `backend/api/commerce.py`,
-   `backend/schemas/commerce.py`, `backend/services/commerce_{store,orders,completion,consumption}.py`.
-   Startup's existing `ensure_commerce_indexes` also creates the consumption store.
-   Backend regression suite: **124 passed**, using the isolated in-memory store.
-   Platform main commit `2fb39ce64f2e79d8d5e3b1885b83ab80065c180f` deployed
-   successfully; all seven commerce source files match the committed bytes on
-   all four production backend replicas.
-2. Owner-register the complete output of `node scripts/print-store-catalog.mjs`
-   via `PUT /commerce/{service_id}/catalog` (version `weapon-store-20261203-v2`).
-   Do not register only the new life product or overwrite the skin catalog.
-   Production readback confirms all 41 products exactly match this document;
-   the original 40 skin products are unchanged.
-3. Deploy the game, verify real Usions mobile/web confirmation sheets and a
-   separately authorized payment. No real feed post or payment was made here.
-
-Catalog registration requires this game's owner authentication. Games-only
-agent tokens cannot access the commerce catalog. The continue action stays
-hidden until an authenticated account has a banked life or the exact live
-500-tugrik consumable catalog product is available. Managed orders bank the
-life atomically with payment even when the completion callback is lost.
+The first release (2026-12-03) sold the life as a consumable platform catalog
+product. That platform change (`2fb39ce64`) was reverted the same evening
+(`1c28a100e`), which also made the stored 41-product catalog invalid and closed
+the skin shop. Since 2026-12-07 the life is paid directly in the wallet (above),
+needs no platform code, and the skin check ignores the stored life product.
+The continue action shows only for a signed-in player whose host SDK can settle.
 Phone-size browser QA confirmed a playable 4.98-second MP4, cancelled share,
 simulated paid continuation, a running clock, and no second revive offer.
 The real production Usions host uploaded a 4.991867-second, 960×524 MP4 and

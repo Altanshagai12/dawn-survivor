@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import sharp from 'sharp';
 import { PREMIUM_SKINS, SKINS_BY_HERO } from '../src/data/skins.js';
-import { weaponSkinOptions } from '../src/data/weaponSkins.js?build=20261203b';
+import { weaponSkinOptions } from '../src/data/weaponSkins.js?build=20261207a';
 import { PremiumWeaponAudio } from '../src/game/PremiumWeaponAudio.js?build=20261203b';
 import { AUDIO_BANK_FILES, AUDIO_SPRITE_CLIPS } from '../src/game/WeaponAudioProfiles.js';
-import { WeaponLoadoutController } from '../src/ui/WeaponLoadoutController.js?build=20261203b';
+import { WeaponLoadoutController } from '../src/ui/WeaponLoadoutController.js?build=20261207a';
 
 const skins = Object.values(PREMIUM_SKINS);
 const weaponIds = ['revolver', 'shotgun', 'crossbow', 'flame'];
