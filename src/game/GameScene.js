@@ -1,4 +1,5 @@
-import { HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20260902e';
+import { CHARACTER_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES } from '../config/assets.js?build=20261207n';
+import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
 import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261203b';
 import { CombatReadability } from './CombatReadability.js?build=20261203b';
 import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
@@ -8,31 +9,33 @@ import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20260828i';
 import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
 import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
-import { WEAPONS } from '../data/weapons.js?build=20260827b';
+import { WEAPONS } from '../data/weapons.js?build=20261207n';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261203b';
-import { CombatSystem } from './CombatSystem.js?build=20261203b';
-import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261203b';
-import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20260902b';
-import { EnemySystem } from './EnemySystem.js?build=20261203b';
+import { CombatSystem } from './CombatSystem.js?build=20261207n';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207n';
+import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207n';
+import { EnemySystem } from './EnemySystem.js?build=20261207n';
 import { InputController } from './InputController.js?build=20261001a';
 import { LootSystem } from './LootSystem.js?build=20260910b';
 import { RunState } from './RunState.js?build=20260828f';
-import { Spawner } from './Spawner.js?build=20261203b';
+import { Spawner } from './Spawner.js?build=20261207n';
 import { SummonSystem } from './SummonSystem.js?build=20260910a';
 import { UpgradeEffectSystem } from './UpgradeEffectSystem.js?build=20260828e';
-import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261203b';
+import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207n';
 import { PremiumWeaponAudio } from './PremiumWeaponAudio.js?build=20261203b';
-import { presentWeaponShot } from './WeaponPresentation.js?build=20260910a';
-import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261203b';
+import { presentWeaponShot } from './WeaponPresentation.js?build=20261207n';
+import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207n';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
-import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20260902e';
+import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207n';
 import {
   applyOriginalPlayerHitbox, characterSizeScale, PLAYER_DISPLAY_HEIGHT,
 } from './PlayerHitbox.js?build=20260902b';
 import { createDirectionalAnimations, facingVector, playDirectional, removeDirectionalAnimations } from './animations.js?build=20260902a';
 import { scoreForRun, survivalRecordMs } from './simulation.js?build=20260826j';
-import { applyWeaponSkin, destroyWeaponSkin, syncWeaponSkin } from './SkinPresentation.js?build=20260902e';
+import {
+  applyWeaponSkin, destroyWeaponSkin, dropHeldWeapon, setWeaponSkinVisibility, syncWeaponSkin,
+} from './SkinPresentation.js?build=20261207n';
 import {
   attachGroundShadow, createGameTextures, createPlayerLights, createReloadIndicator,
   syncGroundShadow, syncPlayerLights, syncReloadIndicator,
@@ -56,6 +59,11 @@ export class GameScene extends Phaser.Scene {
     this.facing = { x: 0, y: 1 };
     this.aimHoldUntil = 0;
     this.activeVfx = 0;
+    this.baseWeaponKey = null;
+    this.heroArt = null;
+    this.heroArtManifest = null;
+    this.heroAnimator = null;
+    this.endingToken = null;
     this.skinWeaponKey = null;
     this.weaponlessHeroAtlas = null;
     this.frameMonitor = new FrameMonitor();
@@ -65,14 +73,26 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload() {
+    // Heroes redrawn with the pose-guided art: only the selected one is loaded, and
+    // it always holds a separately drawn gun (the plain one unless a skin is worn).
+    const art = Object.hasOwn(CHARACTER_ART, this.selection?.heroId) ? CHARACTER_ART[this.selection.heroId] : null;
+    if (art) {
+      if (!this.textures.exists(art.key)) this.load.atlas(art.key, art.atlas, art.json);
+      if (!this.cache.json.exists(art.manifestKey)) this.load.json(art.manifestKey, art.manifest);
+    }
     const skin = PREMIUM_SKINS[this.selection?.skinId];
-    if (!skin?.id) return;
+    if (!skin?.id) {
+      if (!art || !WEAPON_ART[this.selection?.weaponId]) return;
+      this.baseWeaponKey = `base-weapon-${this.selection.weaponId}`;
+      if (!this.textures.exists(this.baseWeaponKey)) this.load.image(this.baseWeaponKey, WEAPON_ART[this.selection.weaponId]);
+      return;
+    }
     this.skinWeaponKey = `skin-weapon-${skin.id}-${this.selection.weaponId}`;
     if (!this.textures.exists(skin.vfxKey)) {
       this.load.spritesheet(skin.vfxKey, skin.vfxAtlas, { frameWidth: 256, frameHeight: 256 });
     }
     const atlas = WEAPONLESS_HERO_ATLASES[this.selection.heroId];
-    if (!this.textures.exists(atlas.key)) {
+    if (!art && !this.textures.exists(atlas.key)) {
       this.load.spritesheet(atlas.key, atlas.file, { frameWidth: atlas.frameWidth, frameHeight: atlas.frameHeight });
     }
     if (!this.textures.exists(this.skinWeaponKey)) {
@@ -141,17 +161,25 @@ export class GameScene extends Phaser.Scene {
   }
 
   createPlayer() {
-    this.weaponlessHeroAtlas = this.state.skin ? WEAPONLESS_HERO_ATLASES[this.state.hero.id] : null;
-    this.playerAtlas = this.weaponlessHeroAtlas || HERO_ATLASES[this.state.hero.id];
+    const art = Object.hasOwn(CHARACTER_ART, this.state.hero.id) ? CHARACTER_ART[this.state.hero.id] : null;
+    const manifest = art && this.cache.json.get(art.manifestKey);
+    this.heroArt = manifest ? art : null;
+    this.heroArtManifest = manifest || null;
+    this.weaponlessHeroAtlas = !manifest && this.state.skin ? WEAPONLESS_HERO_ATLASES[this.state.hero.id] : null;
+    this.playerAtlas = manifest ? { key: art.key, frameWidth: manifest.frameWidth, frameHeight: manifest.frameHeight }
+      : this.weaponlessHeroAtlas || HERO_ATLASES[this.state.hero.id];
     const atlas = this.playerAtlas;
     if (this.weaponlessHeroAtlas) createDirectionalAnimations(this, atlas, 11);
-    this.player = this.physics.add.sprite(0, 0, atlas.key, 24).setDepth(25);
+    if (manifest) createHeroAnimations(this, art, manifest);
+    this.player = this.physics.add.sprite(0, 0, atlas.key, manifest ? 'idle-S-0' : 24).setDepth(25);
+    if (manifest) this.heroAnimator = new HeroAnimator(this.player, art, manifest, this.state.hero.speed);
     const scale = PLAYER_DISPLAY_HEIGHT / atlas.frameHeight;
     this.playerBaseScale = scale;
     applyOriginalPlayerHitbox(this.player, atlas, scale, characterSizeScale(this.state.mods));
     this.player.body.setMaxVelocity(500, 500);
     attachGroundShadow(this, this.player, {
-      width: this.player.displayWidth * .48,
+      // Redrawn heroes have wide frames (room for the fallen body): size by height.
+      width: (manifest ? this.player.displayHeight : this.player.displayWidth) * .48,
       height: 11,
       offsetY: this.player.displayHeight * .34,
       depth: 24,
@@ -209,8 +237,13 @@ export class GameScene extends Phaser.Scene {
     );
     const facing = facingVector(input, this.facing, this.time.now < this.aimHoldUntil || this.state.reloading);
     this.facing = facing;
-    playDirectional(this.player, this.playerAtlas.key, facing.x, facing.y,
-      Math.hypot(input.moveX, input.moveY) > .08, { mirrorLeft: true });
+    if (this.heroAnimator) {
+      const velocity = this.player.body.velocity;
+      this.heroAnimator.update(facing, { x: input.moveX, y: input.moveY }, Math.hypot(velocity.x, velocity.y));
+    } else {
+      playDirectional(this.player, this.playerAtlas.key, facing.x, facing.y,
+        Math.hypot(input.moveX, input.moveY) > .08, { mirrorLeft: true });
+    }
     updateShotFeedback(this, deltaSeconds);
     syncGroundShadow(this.player);
     syncWeaponSkin(this.weaponSkin, this.player, deltaSeconds);
@@ -354,12 +387,43 @@ export class GameScene extends Phaser.Scene {
     if (this.scene.isPaused()) this.scene.resume();
   }
 
+  // The hero falls (or strikes the victory pose) before the result appears. The
+  // world is already frozen; only animations run. False if the scene went away.
+  async playEnding(won) {
+    if (!this.heroAnimator) return true;
+    const token = this.endingToken = {};
+    // The killing blow starts the hit blink; the fall is shown solid.
+    this.player.setAlpha(1);
+    setWeaponSkinVisibility(this.weaponSkin, 1);
+    // The gun follows the hand until the fall lets go of it (a frame with no hand),
+    // then drops to the ground once.
+    let dropped = false;
+    const followHand = () => {
+      if (dropped) return;
+      if (!won && this.heroArtManifest?.hands?.[this.player.frame?.name] === null) {
+        dropped = dropHeldWeapon(this.weaponSkin, this.player, this.heroArtManifest);
+        if (dropped) return;
+      }
+      syncWeaponSkin(this.weaponSkin, this.player);
+    };
+    this.events.on('update', followHand);
+    await new Promise((resolve) => {
+      this.heroAnimator.finish(won, resolve);
+      this.time.delayedCall(this.heroAnimator.endingMs(won) + 250, resolve);
+    });
+    this.events.off('update', followHand);
+    if (this.endingToken !== token) return false;
+    this.endingToken = null;
+    return true;
+  }
+
   async endRun(won) {
     if (this.ended) return;
     this.ended = true;
     const replay = this.replayRecorder?.freeze(this.state.elapsed * 1000);
     this.inputController.reset();
     this.physics.pause();
+    if (this.heroAnimator && !(await this.playEnding(won))) return;
     this.scene?.pause();
     this.enemyBullets.clear(true, true);
     const score = scoreForRun({ kills: this.state.kills, bosses: this.state.bosses, level: this.state.level, elapsed: this.state.elapsed, won }) + this.runScore;
@@ -425,6 +489,8 @@ export class GameScene extends Phaser.Scene {
     this.resumeFromDefeatAt = this.time.now;
     this.inputController.reset();
     this.player.setVelocity(0, 0).setAlpha(1).clearTint();
+    this.heroAnimator?.reset();
+    if (this.weaponSkin?.weapon) this.tweens.killTweensOf(this.weaponSkin.weapon);
     if (this.barrier.active) {
       const position = clampPlayerBodyToBounds(this.player, this.barrier.bounds());
       this.player.body.reset(position.x, position.y);
@@ -463,6 +529,16 @@ export class GameScene extends Phaser.Scene {
       this.textures.remove(this.weaponlessHeroAtlas.key);
       this.weaponlessHeroAtlas = null;
     }
+    this.endingToken = null;
+    this.heroAnimator?.destroy();
+    this.heroAnimator = null;
+    if (this.heroArt) {
+      // Release animations before the atlas, so the next run builds fresh frames.
+      removeHeroAnimations(this, this.heroArt, this.heroArtManifest);
+      this.textures.remove(this.heroArt.key);
+      this.heroArt = null;
+    }
+    if (this.baseWeaponKey) this.textures.remove(this.baseWeaponKey);
     this.time.paused = false;
     this.ui.hidePause();
   }

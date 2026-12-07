@@ -1,8 +1,8 @@
-import { BOSS_ATLASES, ENEMY_ATLASES } from '../config/assets.js?build=20260825r';
+import { BOSS_ATLASES, ENEMY_ATLASES } from '../config/assets.js?build=20261207n';
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { playDirectional } from './animations.js?build=20260828g';
 import { isBossCharging } from './EnemyKnockback.js';
-import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20260902e';
+import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207n';
 import { syncGroundShadow } from './VisualEffects.js?build=20260825r';
 
 export const PLAYER_INVULNERABILITY_MS = TEN_MINUTES_BALANCE.player.hitIFramesMs;
@@ -269,6 +269,7 @@ export class EnemySystem {
     this.scene.time.delayedCall(110, () => restorePlayerTint(this.scene));
     if (this.scene.ui.preferences?.shake !== false) this.scene.cameras.main.shake(150, result.blocked ? .003 : .008);
     if (result.dead) this.scene.endRun(false);
+    else this.scene.heroAnimator?.hurt();
     return true;
   }
 }

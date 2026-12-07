@@ -1,5 +1,5 @@
 import { BootScene } from '../src/game/BootScene.js';
-import { GameScene } from '../src/game/GameScene.js?build=20261203b';
+import { GameScene } from '../src/game/GameScene.js?build=20261207n';
 import { BOSSES, ENEMIES } from '../src/data/enemies.js';
 import { gameRenderResolution } from '../src/game/deviceProfile.js?build=20261203b';
 import { gameViewportSize, installAutoLandscape } from '../src/ui/orientation.js';

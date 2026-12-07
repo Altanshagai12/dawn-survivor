@@ -1,4 +1,4 @@
-import { WEAPON_ART } from '../config/assets.js?build=20260827b';
+import { WEAPON_ART } from '../config/assets.js?build=20261207n';
 
 export const WEAPONS = {
   revolver: {

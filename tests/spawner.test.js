@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   Spawner, enemySpawnSnapshot, followedCameraView,
   rectangularEdgeSpawn, shubArenaLayout,
-} from '../src/game/Spawner.js?build=20261203b';
+} from '../src/game/Spawner.js?build=20261207n';
 
 const view = { x: 100, y: 200, right: 900, bottom: 650, width: 800, height: 450 };
 

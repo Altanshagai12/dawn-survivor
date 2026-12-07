@@ -1,5 +1,5 @@
-import { matchesSkinCatalog, skinPaymentDescription, skinProduct, SKIN_STORE_CATALOG } from '../data/skinProducts.js?build=20261207a';
-import { applySkinEntitlements, hasWeaponSkinAccess, setWeaponSkin } from '../data/weaponSkins.js?build=20261207a';
+import { matchesSkinCatalog, skinPaymentDescription, skinProduct, SKIN_STORE_CATALOG } from '../data/skinProducts.js?build=20261207n';
+import { applySkinEntitlements, hasWeaponSkinAccess, setWeaponSkin } from '../data/weaponSkins.js?build=20261207n';
 import { waitForCommerceAuth } from './auth.js?build=20260903e';
 
 function failure(code, cause) { return Object.assign(new Error(code, { cause }), { code }); }

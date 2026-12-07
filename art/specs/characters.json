@@ -1,0 +1,56 @@
+{
+  "workDir": "../dawn-survivor-art",
+  "facing": {
+    "E": "to the right, seen from the side",
+    "SE": "down-right, three-quarters toward the viewer",
+    "S": "straight toward the viewer",
+    "NE": "up-right, three-quarters away from the viewer (we see the back and the right side)",
+    "N": "straight away from the viewer (we see the back)"
+  },
+  "anims": {
+    "run": [
+      "it is a RUN CYCLE: the hero runs in place and the body bobs exactly like the mannequin",
+      "both arms stay forward at chest height with the hands together as if gripping a weapon, but the hands are EMPTY (no weapon at all; the game draws the gun separately)",
+      "the scarf ends, hair and coat tails trail behind and swing with natural follow-through that lags the body, changing smoothly frame to frame"
+    ],
+    "idle": [
+      "it is a seamless IDLE loop: the hero stands ready and breathes; the chest rises and falls gently and the shoulders lift slightly; frame 8 flows back into frame 1",
+      "both hands are together at waist height as if holding a weapon ready, but EMPTY (no weapon at all; the game draws the gun separately)",
+      "the scarf ends, hair and coat hem stir gently in a light breeze; every change is subtle and nothing jumps"
+    ],
+    "hurt": [
+      "it is a HIT REACTION: in frames 1-2 the hero is struck in the chest and flinches backward, head snapping back, eyes squeezed shut, teeth gritted; frames 3-8 recover step by step to a steady ready stance",
+      "the hands stay together as if gripping a weapon, but EMPTY (no weapon at all; the game draws the gun separately)",
+      "the scarf, hair and coat whip forward from the impact in frames 1-3 and settle afterwards"
+    ],
+    "death": [
+      "it is a DEATH: in frame 1 the hero is hit and recoils; in frames 2-4 the knees buckle and the hero sinks to the knees as the arms go limp; in frames 5-6 the hero topples forward; in frames 7-8 the hero lies face down on the ground, motionless",
+      "the hands are EMPTY in every frame (the weapon has been dropped)",
+      "the mannequin is drawn smaller here so the fallen body fits: draw the hero at the same smaller size as the mannequin and keep every part of the body inside its own cell",
+      "the scarf and coat fall with the body and come to rest on the ground; the eyes are closed from frame 4 on"
+    ],
+    "victory": [
+      "it is a VICTORY moment: in frame 1 the hero stands ready; then the right arm lowers so the right hand hangs relaxed at the side (empty; the game draws the gun in that hand); the left hand rises and sweeps the hair back with a confident half smile; the hero ends with the left hand resting on the hip",
+      "the scarf and coat settle with gentle follow-through"
+    ]
+  },
+  "characters": {
+    "shana": {
+      "design": "art/refs/shana-design.webp",
+      "anchor": "art/refs/shana-anchor.webp",
+      "look": "white tousled hair, teal eyes, long teal scarf, dark navy long coat with gold trim and a crescent-moon charm, brown belts, dark thigh-high stockings, heavy dark boots with gold buckles",
+      "style": "premium anime game sprite, crisp clean linework, rich cel shading with soft rim light",
+      "anims": [
+        "run",
+        "idle",
+        "hurt",
+        "death",
+        "victory"
+      ],
+      "handSkipHue": [
+        150,
+        200
+      ]
+    }
+  }
+}

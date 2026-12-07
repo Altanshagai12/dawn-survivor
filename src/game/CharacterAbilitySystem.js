@@ -1,4 +1,4 @@
-import { HERO_ATLASES } from '../config/assets.js?build=20260825r';
+import { HERO_ATLASES } from '../config/assets.js?build=20261207n';
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 
 export function dashCooldownState(now, nextDashAt, cooldownSeconds) {

@@ -24,6 +24,18 @@ export const WEAPONLESS_HERO_ATLASES = Object.fromEntries(
   }]),
 );
 
+// Characters redrawn with the pose-guided art pipeline (scripts/art). Each has a
+// trimmed atlas, its Phaser frame data and a manifest with the animations and the
+// weapon hand of every frame. These heroes always carry a separately drawn gun.
+const CHARACTER_BUILD = '20261207n';
+export const CHARACTER_ART = Object.freeze(Object.fromEntries(['shana'].map((id) => [id, Object.freeze({
+  key: `hero-${id}-art`,
+  manifestKey: `hero-${id}-art-manifest`,
+  atlas: `${base}/characters/${id}/atlas.webp?build=${CHARACTER_BUILD}`,
+  json: `${base}/characters/${id}/atlas.json?build=${CHARACTER_BUILD}`,
+  manifest: `${base}/characters/${id}/manifest.json?build=${CHARACTER_BUILD}`,
+})])));
+
 export const ENEMY_ATLASES = {
   tentacle: { key: 'enemy-tentacle', file: `${base}/sprites/enemies/enemy-creeper-move-8dir-6f-atlas.webp`, frameWidth: 181, frameHeight: 181 },
   boomer: { key: 'enemy-boomer', file: `${base}/sprites/enemies/enemy-bomber-move-8dir-6f-atlas-clean.webp`, frameWidth: 181, frameHeight: 181 },

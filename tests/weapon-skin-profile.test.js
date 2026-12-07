@@ -4,8 +4,8 @@ import { PREMIUM_SKINS } from '../src/data/skins.js?build=20260903d';
 import {
   applySkinEntitlements, hasWeaponSkinAccess, normalizeWeaponSkinProfile,
   selectedWeaponSkin, setWeaponSkin, weaponSkinOptions,
-} from '../src/data/weaponSkins.js?build=20261207a';
-import { skinProduct, SKIN_WEAPON_IDS, SKIN_STORE_CATALOG, matchesSkinCatalog } from '../src/data/skinProducts.js?build=20261207a';
+} from '../src/data/weaponSkins.js?build=20261207n';
+import { skinProduct, SKIN_WEAPON_IDS, SKIN_STORE_CATALOG, matchesSkinCatalog } from '../src/data/skinProducts.js?build=20261207n';
 
 const A = 'shana-astral-warden';
 const B = 'diamond-bloodmoon-regent';

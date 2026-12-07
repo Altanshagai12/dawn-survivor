@@ -1,7 +1,7 @@
-import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20261207a';
+import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20261207n';
 import { PlaySettings } from './PlaySettings.js?build=20261203b';
 import { ResultActions } from './ResultActions.js?build=20261207a';
-import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20261207a';
+import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20261207n';
 import {
   damageSourceLabel, formatSurvivalTime, formatSurvivalRecord, savedOrDefault,
   survivalLeaderboardEntries,

@@ -1,4 +1,4 @@
-import { triggerShotFeedback } from './PlayerFeedback.js?build=20260902e';
+import { triggerShotFeedback } from './PlayerFeedback.js?build=20261207n';
 import { presentSummonImpact, updateSummonTrail } from './SummonPresentation.js?build=20260910a';
 
 export const WEAPON_EFFECT_PROFILES = Object.freeze({

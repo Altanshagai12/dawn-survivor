@@ -1,6 +1,6 @@
 import { spawnRunDust } from './VisualEffects.js';
 import { characterSizeScale } from './PlayerHitbox.js?build=20260902b';
-import { heldWeaponMuzzle } from './SkinPresentation.js?build=20260902e';
+import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207n';
 
 export function nextWeaponCharge(current, weapon, delta, moving) {
   if (!weapon.chargeSeconds || moving) return 0;
@@ -50,6 +50,7 @@ export function updateShotFeedback(scene, delta) {
     return;
   }
   recoil.strength = Math.max(0, recoil.strength - delta * 10.5);
-  const pose = recoilPose(recoil.strength, recoil.angle);
+  // A hero drawn without a weapon stays upright; the held gun takes the kick.
+  const pose = scene.heroAnimator ? { angle: 0 } : recoilPose(recoil.strength, recoil.angle);
   scene.player.setAngle(pose.angle).setScale(baseScale);
 }

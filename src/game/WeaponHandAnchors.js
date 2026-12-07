@@ -56,6 +56,8 @@ const GRIPS = Object.freeze({
   'diamond-obsidian-eclipse-valkyrie': [[.26, .60], [.28, .56], [.28, .57], [.17, .65]],
   'scarlett-prismatic-tempest-seraph': [[.29, .61], [.28, .60], [.29, .57], [.26, .60]],
   'hina-nine-tail-chrono-kitsune': [[.28, .60], [.28, .57], [.28, .57], [.18, .64]],
+  // The plain guns (assets/ui/weapons), held by heroes drawn without a weapon.
+  base: [[.215, .64], [.38, .56], [.33, .6], [.31, .625]],
 });
 const WEAPON_IDS = ['revolver', 'shotgun', 'crossbow', 'flame'];
 // Mouth / bolt-tip centers inspected on the 768×384 weapon canvases. These
@@ -69,6 +71,7 @@ const MUZZLES = Object.freeze({
   'diamond-obsidian-eclipse-valkyrie': [[684, 133], [725, 169], [732, 191], [655, 246]],
   'scarlett-prismatic-tempest-seraph': [[554, 134], [646, 261], [597, 311], [592, 284]],
   'hina-nine-tail-chrono-kitsune': [[627, 114], [681, 119], [628, 184], [650, 151]],
+  base: [[705, 100], [702, 128], [708, 171], [708, 174]],
 });
 
 export function weaponGrip(skinId, weaponId) {
@@ -82,18 +85,32 @@ export function weaponMuzzleUV(skinId, weaponId) {
   return { x: (muzzle?.[0] ?? 640) / 768, y: (muzzle?.[1] ?? 192) / 384 };
 }
 
-export function weaponHandPosition(heroId, player) {
+// hands: the per-frame weapon hands of a pose-guided character (its manifest):
+// frame name -> [x, y, mode] in frame pixels, or null while the weapon is dropped.
+export function weaponHandPosition(heroId, player, hands = null) {
+  if (hands) return manifestHand(hands, player);
   const source = Object.hasOwn(HANDS, heroId) ? HANDS[heroId] : HANDS.shana;
   const frameNumber = Number(player.frame?.name);
   const frame = Number.isInteger(frameNumber) && frameNumber >= 0 && frameNumber < 48 ? frameNumber : 24;
   const [sourceX, sourceY] = source.rows[Math.floor(frame / 6)][frame % 6];
+  return placeHand(player, sourceX / source.width, sourceY / source.height, source);
+}
+
+function manifestHand(hands, player) {
+  const entry = Object.hasOwn(hands, player.frame?.name) ? hands[player.frame.name] : undefined;
+  if (!entry) return { x: player.x, y: player.y, mode: entry === null ? 'hidden' : 'grip' };
+  const width = player.width || 1, height = player.height || 1;
+  return { ...placeHand(player, entry[0] / width, entry[1] / height, { width, height }), mode: entry[2] || 'grip' };
+}
+
+function placeHand(player, u, v, source) {
   const width = player.width || source.width;
   const height = player.height || source.height;
   const scaleX = Math.abs(player.scaleX ?? 1);
   const scaleY = Math.abs(player.scaleY ?? 1);
   // Phaser reflects texture pixels around its center, not around its origin.
-  const normalizedX = player.flipX ? 1 - sourceX / source.width : sourceX / source.width;
-  const normalizedY = player.flipY ? 1 - sourceY / source.height : sourceY / source.height;
+  const normalizedX = player.flipX ? 1 - u : u;
+  const normalizedY = player.flipY ? 1 - v : v;
   const x = (normalizedX - (player.originX ?? .5)) * width * scaleX;
   const y = (normalizedY - (player.originY ?? .5)) * height * scaleY;
   const rotation = player.rotation || 0;

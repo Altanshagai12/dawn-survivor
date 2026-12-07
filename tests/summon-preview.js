@@ -1,5 +1,5 @@
 import { SummonSystem } from '../src/game/SummonSystem.js?build=20260910a';
-import { presentWeaponImpact, updateProjectilePresentation } from '../src/game/WeaponPresentation.js?build=20260910a';
+import { presentWeaponImpact, updateProjectilePresentation } from '../src/game/WeaponPresentation.js?build=20261207n';
 
 class Preview extends Phaser.Scene {
   create() {

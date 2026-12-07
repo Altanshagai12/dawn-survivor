@@ -4,7 +4,7 @@ import { reviveFixture } from './helpers/revive-fixture.js';
 import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js?build=20261203b';
 import { resultShareData } from '../src/platform/ResultShare.js?build=20261203b';
 import { REVIVE_PRICE, reviveKey } from '../src/commerce/ReviveCommerce.js?build=20261207a';
-import { matchesSkinCatalog, SKIN_STORE_CATALOG, SKIN_STORE_VERSION, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261207a';
+import { matchesSkinCatalog, SKIN_STORE_CATALOG, SKIN_STORE_VERSION, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261207n';
 import { initPlatform } from '../src/platform/usion.js?build=20261207a';
 const run = '74163381-736b-4aaf-9c28-f2e0e6dc634b';
 // The one-life product the 2026-12-03 catalog stored, before lives moved to direct wallet payments.
@@ -158,7 +158,7 @@ test('the skin shop opens whether the platform skips or still returns the old li
 
 test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261203b');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261207n');
   let resumed = 0, hud = 0;
   const player = { setVelocity() { return this; }, setAlpha() { return this; }, clearTint() { return this; } };
   const scene = {

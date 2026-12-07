@@ -5,8 +5,8 @@ import { CombatEffects } from './CombatEffects.js?build=20260828e';
 import { handleSpecialKill } from './KillProgression.js?build=20260825r';
 import { resolveProjectileLaunchHits, resolveProjectileTravelHits } from './ProjectileLaunchCollision.js?build=20260827e';
 import { shouldConsumeAmmo, upgradedProjectileCount } from './WeaponMechanics.js?build=20260825r';
-import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20260910a';
-import { syncWeaponSkin } from './SkinPresentation.js?build=20260902e';
+import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20261207n';
+import { syncWeaponSkin } from './SkinPresentation.js?build=20261207n';
 import { skinProjectileTint } from '../data/skins.js?build=20260901e';
 import {
   PROJECTILE_RENDER_MULTIPLIER, PROJECTILE_HIT_RADIUS_MULTIPLIER, projectileBodyGeometry, projectileBodyRadius,

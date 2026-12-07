@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DIRECTION_ROWS, HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../src/config/assets.js';
+import { CHARACTER_ART, DIRECTION_ROWS, HERO_ATLASES, WEAPONLESS_HERO_ATLASES } from '../src/config/assets.js';
 import { HEROES } from '../src/data/heroes.js';
 import { PREMIUM_SKINS, skinProjectileAnchor, skinProjectileRotation } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { RunState } from '../src/game/RunState.js';
 import { PLAYER_DISPLAY_HEIGHT, playerHitboxGeometry } from '../src/game/PlayerHitbox.js';
-import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js?build=20261203b';
+import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js?build=20261207n';
 import { restorePlayerTint, syncWeaponSkin } from '../src/game/SkinPresentation.js';
 
 globalThis.Phaser = {
@@ -15,7 +15,9 @@ globalThis.Phaser = {
 };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js?build=20261203b');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261207n');
+// Heroes still on the original 6x8 art; redrawn heroes are covered by hero-art.test.js.
+const LEGACY_HEROES = Object.values(HEROES).filter((hero) => !Object.hasOwn(CHARACTER_ART, hero.id));
 
 function node(x = 0, y = 0, key = '', frame = 0, width = 256, height = 256) {
   return {
@@ -65,6 +67,7 @@ function playerScene(state, zoom) {
       rectangle: (...args) => node(...args), container: (...args) => node(...args),
     },
     cameras: { main: { startFollow() {}, setZoom() {} } },
+    cache: { json: { get: () => null } },
   };
 }
 
@@ -82,7 +85,7 @@ function bodyGeometry(scene) {
 
 test('every weapon skin loads the original weaponless body instead of a premium body', () => {
   const worldReady = new Error('state initialized');
-  for (const hero of Object.values(HEROES)) for (const weapon of Object.values(WEAPONS)) {
+  for (const hero of LEGACY_HEROES) for (const weapon of Object.values(WEAPONS)) {
     for (const skin of Object.values(PREMIUM_SKINS)) {
       const loaded = [];
       const scene = {
@@ -113,7 +116,10 @@ test('every weapon skin loads the original weaponless body instead of a premium 
 
 test('unknown and inherited skin IDs cannot load assets and init clears prior weapon keys', () => {
   for (const skinId of [null, 'fake-skin', 'toString', '__proto__']) {
-    const scene = { skinWeaponKey: 'previous-run-weapon' };
+    const scene = {
+      skinWeaponKey: 'previous-run-weapon', textures: { exists: () => false },
+      cache: { json: { exists: () => false } }, load: { atlas() {}, json() {}, image() {}, spritesheet() {} },
+    };
     GameScene.prototype.init.call(scene, { heroId: 'shana', weaponId: 'revolver', skinId });
     GameScene.prototype.preload.call(scene);
     assert.equal(scene.skinWeaponKey, null);
@@ -122,7 +128,7 @@ test('unknown and inherited skin IDs cannot load assets and init clears prior we
 });
 
 test('all hero bodies, sizes, hitboxes and upgrades remain original for every weapon skin', () => {
-  for (const hero of Object.values(HEROES)) for (const weapon of Object.values(WEAPONS)) {
+  for (const hero of LEGACY_HEROES) for (const weapon of Object.values(WEAPONS)) {
     for (const zoom of [.82, 1.05]) {
       const base = playerScene(new RunState(hero, weapon), zoom);
       GameScene.prototype.createPlayer.call(base);

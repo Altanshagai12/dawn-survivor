@@ -2,7 +2,7 @@ import { activePresentationRecipe, upgradePresentation } from './UpgradePresenta
 import { skinProjectileAnchor, skinProjectileRotation } from '../data/skins.js?build=20260902b';
 import { syncProjectileVisualRotation } from './ProjectileGeometry.js?build=20260903c';
 import { premiumProjectileScale, premiumProjectileCoreScale } from './PremiumProjectileSizing.js?build=20260903c';
-import { heldWeaponMuzzle } from './SkinPresentation.js?build=20260902e';
+import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207n';
 
 export { premiumProjectileScale, premiumProjectileCoreScale };
 

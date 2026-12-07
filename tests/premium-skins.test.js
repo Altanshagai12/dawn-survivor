@@ -12,7 +12,7 @@ import { ALL_UPGRADES } from '../src/data/upgrades.js';
 import { activePresentationRecipe, presentationCoverage } from '../src/game/UpgradePresentationProfiles.js';
 import { AUDIO_BANK_FILES } from '../src/game/WeaponAudioProfiles.js';
 import { PremiumWeaponAudio, weaponSoundProfile } from '../src/game/PremiumWeaponAudio.js?build=20261203b';
-import { premiumShotLayout } from '../src/game/PremiumVfxDirector.js?build=20261203b';
+import { premiumShotLayout } from '../src/game/PremiumVfxDirector.js?build=20261207n';
 import { PLAYER_DISPLAY_HEIGHT } from '../src/game/PlayerHitbox.js';
 import { weaponEffectProfile } from '../src/game/WeaponPresentation.js';
 import { decodeReceiptClaims, settleSkinPurchase } from '../api/purchase-skin.js';
@@ -60,7 +60,7 @@ function framePrincipalAngle(raw, frame) {
 
 test('weapon skins leave the original hero footprint and sampling unchanged', async () => {
   assert.equal(PLAYER_DISPLAY_HEIGHT, 78);
-  const game = await readFile(new URL('../src/game/GameScene.js?build=20261203b', import.meta.url), 'utf8');
+  const game = await readFile(new URL('../src/game/GameScene.js?build=20261207n', import.meta.url), 'utf8');
   assert.match(game, /const scale = PLAYER_DISPLAY_HEIGHT \/ atlas\.frameHeight/);
   assert.doesNotMatch(game, /premiumPlayerDisplayHeight|FilterMode\.NEAREST/);
 });
@@ -215,7 +215,7 @@ test('semantic combat paths retain premium presentation coverage and pooled budg
     assert.match(combat, new RegExp(`['\"]${event}['\"]`), `missing ${event} presentation path`);
   }
   const director = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/game/PremiumVfxDirector.js?build=20261203b', import.meta.url), 'utf8'));
+    new URL('../src/game/PremiumVfxDirector.js?build=20261207n', import.meta.url), 'utf8'));
   const audio = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/PremiumWeaponAudio.js?build=20261203b', import.meta.url), 'utf8'));
   assert.match(director, /this\.pool/);
@@ -247,18 +247,19 @@ test('the runtime lazy-loads selected weapon VFX and audio without premium hero 
   const boot = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/BootScene.js', import.meta.url), 'utf8'));
   const game = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/game/GameScene.js?build=20261203b', import.meta.url), 'utf8'));
+    new URL('../src/game/GameScene.js?build=20261207n', import.meta.url), 'utf8'));
   const presentation = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/SkinPresentation.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(boot, /PREMIUM_SKINS|vfxAtlas/);
   assert.match(game, /PREMIUM_SKINS\[this\.selection\?\.skinId\]/);
   assert.match(game, /this\.load\.spritesheet\(skin\.vfxKey, skin\.vfxAtlas/);
   assert.doesNotMatch(game, /skin\.heroAtlas|skin\?\.heroAtlas|skin\?\.heroId/);
-  assert.match(game, /this\.weaponlessHeroAtlas = this\.state\.skin \? WEAPONLESS_HERO_ATLASES\[this\.state\.hero\.id\] : null/);
-  assert.match(game, /this\.playerAtlas = this\.weaponlessHeroAtlas \|\| HERO_ATLASES\[this\.state\.hero\.id\]/);
+  assert.match(game, /this\.weaponlessHeroAtlas = !manifest && this\.state\.skin \? WEAPONLESS_HERO_ATLASES\[this\.state\.hero\.id\] : null/);
+  assert.match(game, /: this\.weaponlessHeroAtlas \|\| HERO_ATLASES\[this\.state\.hero\.id\]/);
   assert.match(game, /preloadSkin\?\.\(this\.state\.skin\)/);
   assert.doesNotMatch(game, /queueVoice\(['"]intro/);
-  assert.match(presentation, /scene\.add\.image\(scene\.player\.x, scene\.player\.y, scene\.skinWeaponKey\)/);
+  assert.match(presentation, /const key = scene\?\.state\?\.skin \? scene\.skinWeaponKey : scene\?\.baseWeaponKey;/);
+  assert.match(presentation, /scene\.add\.image\(scene\.player\.x, scene\.player\.y, key\)/);
   assert.doesNotMatch(presentation, /setTint\(|spriteTint|silhouette|orbitals|backSigil|heroAtlas/);
 });
 
@@ -303,9 +304,9 @@ test('each premium skin remixes all core weapon visuals and audio without changi
 
 test('weapon selection renders independent carousel art and starts the selected weapon skin', async () => {
   const controller = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/WeaponLoadoutController.js?build=20261207a', import.meta.url), 'utf8'));
+    new URL('../src/ui/WeaponLoadoutController.js?build=20261207n', import.meta.url), 'utf8'));
   const ui = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/UIController.js?build=20261207a', import.meta.url), 'utf8'));
+    new URL('../src/ui/UIController.js?build=20261207n', import.meta.url), 'utf8'));
   assert.match(controller, /this\.previewSkin\(weapon\.id\)/);
   assert.match(controller, /weaponArtForSkin\(options\[/);
   assert.match(controller, /setWeaponSkin\(this\.profile, weaponId,/);
@@ -341,7 +342,7 @@ test('legacy pack endpoint retains its original receipt amounts', async () => {
 
 test('weapon carousel exposes previews and delegates explicit checkout to the weapon modal', async () => {
   const html = await import('node:fs/promises').then(({ readFile }) => readFile(new URL('../index.html', import.meta.url), 'utf8'));
-  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261207a', import.meta.url), 'utf8');
+  const controller = await readFile(new URL('../src/ui/WeaponLoadoutController.js?build=20261207n', import.meta.url), 'utf8');
   assert.match(html, /id="weapon-list" class="weapon-grid"/);
   assert.doesNotMatch(html, /id="skin-(?:list|preview|action|modal)"/);
   assert.match(controller, /bindSkinSwipe\(stage,/);
