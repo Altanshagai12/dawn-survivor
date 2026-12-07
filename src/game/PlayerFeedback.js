@@ -1,6 +1,6 @@
 import { spawnRunDust } from './VisualEffects.js';
 import { characterSizeScale } from './PlayerHitbox.js?build=20260902b';
-import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207r';
+import { heldWeaponMuzzle } from './SkinPresentation.js?build=20261207s';
 
 export function nextWeaponCharge(current, weapon, delta, moving) {
   if (!weapon.chargeSeconds || moving) return 0;

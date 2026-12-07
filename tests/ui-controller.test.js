@@ -4,7 +4,7 @@ import {
   damageSourceLabel, formatSurvivalTime, heroPassiveCopy, leaderboardDurationMs, movementCopy, savedOrDefault,
   setFreshActivation, UIController, upgradeIconHtml, upgradePathHtml,
   survivalLeaderboardEntries,
-} from '../src/ui/UIController.js?build=20261207r';
+} from '../src/ui/UIController.js?build=20261207s';
 import { WEAPONS } from '../src/data/weapons.js';
 
 function classList() {
@@ -22,7 +22,7 @@ test('falls back from a removed saved loadout without blocking boot', () => {
 test('every core weapon has normalized generated selection art', () => {
   assert.deepEqual(Object.keys(WEAPONS), ['revolver', 'shotgun', 'crossbow', 'flame']);
   Object.values(WEAPONS).forEach((weapon) => {
-    assert.match(weapon.art, /^\.\/assets\/ui\/weapons\/.+\.webp\?build=20260827b$/);
+    assert.match(weapon.art, /^\.\/assets\/ui\/weapons\/.+\.webp\?build=20261207s$/);
   });
 });
 

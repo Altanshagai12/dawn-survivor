@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EventEmitter } from 'node:events';
 import { PREMIUM_SKINS } from '../src/data/skins.js';
-import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207r';
+import { PremiumVfxDirector } from '../src/game/PremiumVfxDirector.js?build=20261207s';
 
 globalThis.Phaser = { BlendModes: { ADD: 1 }, Math: { Linear: (a, b, t) => a + (b - a) * t } };
 

@@ -1,6 +1,7 @@
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { BOSSES, ENEMY_SPAWN_SESSIONS } from '../data/enemies.js?build=20260828i';
 import { resetHitFeedback } from './HitFeedback.js?build=20261207q';
+import { enemyName } from '../ui/i18n.js?build=20261207s';
 
 export function rectangularEdgeSpawn(view, random = Math.random, minMargin = 36, maxMargin = 108) {
   const margin = minMargin + random() * (maxMargin - minMargin);
@@ -164,7 +165,10 @@ export class Spawner {
     this.setupSprite(sprite, bossDefinition, snapshot);
     this.scene.activeBoss = sprite;
     if (arena) this.scene.barrier?.activate(arena.center.x, arena.center.y);
-    this.scene.ui.toast(`${definition.name} approaches`, 2400);
+    const lang = this.scene.ui.i18n?.lang;
+    this.scene.ui.toast(lang === 'mn' ? `${enemyName(definition, lang)} ойртож байна` : `${definition.name} approaches`, 2400);
+    this.scene.quips?.say?.('bossArrives');
+    this.scene.sounds?.bossArrives?.(definition);
     if (this.scene.ui.preferences?.shake !== false) this.scene.cameras.main.shake(500, .006);
     return sprite;
   }

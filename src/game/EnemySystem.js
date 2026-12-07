@@ -1,6 +1,6 @@
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
 import { isBossCharging } from './EnemyKnockback.js';
-import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207r';
+import { restorePlayerTint, setWeaponSkinVisibility } from './SkinPresentation.js?build=20261207s';
 import { hitFlashing, settleHitFlash } from './HitFeedback.js?build=20261207q';
 
 export const PLAYER_INVULNERABILITY_MS = TEN_MINUTES_BALANCE.player.hitIFramesMs;
@@ -130,6 +130,7 @@ export class EnemySystem {
       if (distance < 540 && now >= enemy.nextAttack) {
         enemy.nextAttack = now + 2100;
         this.fireProjectile(enemy.x, enemy.y, nx, ny);
+        this.scene.sounds?.at?.('eye.spit', enemy.x);
       }
       if (distance < 230) this.steeredVelocity(enemy, -nx, -ny, speed);
       else if (distance > 315) this.steeredVelocity(enemy, nx, ny, speed);
@@ -145,6 +146,7 @@ export class EnemySystem {
       enemy.x, enemy.y, TEN_MINUTES_BALANCE.enemy.boomer.blastRadius, 0xff5a52, .08,
     ).setDepth(18).setScale(.38).setStrokeStyle(3, 0xff765e, .85);
     enemy.boomerTell = ring;
+    this.scene.sounds?.at?.('boomer.fuse', enemy.x);
     this.scene.tweens.add({ targets: ring, scale: 1, alpha: .24, duration: TEN_MINUTES_BALANCE.enemy.boomer.windupMs,
       onComplete: () => ring.destroy() });
   }
@@ -152,6 +154,7 @@ export class EnemySystem {
   explodeBoomer(enemy) {
     if (!enemy?.active || enemy.boomerExplosionStarted) return;
     enemy.boomerExplosionStarted = true;
+    this.scene.sounds?.at?.('boomer.explode', enemy.x);
     const blastRadius = TEN_MINUTES_BALANCE.enemy.boomer.blastRadius;
     if (Phaser.Math.Distance.Between(enemy.x, enemy.y, this.scene.player.x, this.scene.player.y) < 92) {
       this.damagePlayer(TEN_MINUTES_BALANCE.enemy.boomer.explosionDamage, DAMAGE_SOURCE.BOOMER);
@@ -179,6 +182,7 @@ export class EnemySystem {
     if (enemy.chargePending && now >= enemy.telegraphUntil) {
       enemy.chargePending = false;
       enemy.chargeUntil = now + TEN_MINUTES_BALANCE.enemy.shub.chargeMs;
+      this.scene.sounds?.at?.('boss.stomp', enemy.x);
       return;
     }
     if (enemy.chargePending) { enemy.setVelocity(0, 0); return; }
@@ -188,6 +192,7 @@ export class EnemySystem {
       enemy.telegraphUntil = now + TEN_MINUTES_BALANCE.enemy.shub.telegraphMs;
       enemy.chargePending = true;
       this.showChargeTell(enemy, nx, ny);
+      this.scene.sounds?.at?.('boss.charge', enemy.x);
       enemy.setVelocity(0, 0);
       return;
     }
@@ -260,6 +265,9 @@ export class EnemySystem {
     if (this.scene.ui.preferences?.shake !== false) this.scene.cameras.main.shake(150, result.blocked ? .003 : .008);
     if (result.dead) this.scene.endRun(false);
     else this.scene.heroAnimator?.hurt();
+    if (!result.dead && !result.blocked && this.scene.state.hp === 1 && this.scene.state.maxHp > 1) {
+      this.scene.quips?.say?.('lastLife');
+    }
     return true;
   }
 }

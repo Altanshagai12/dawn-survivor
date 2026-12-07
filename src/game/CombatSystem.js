@@ -5,9 +5,9 @@ import { CombatEffects } from './CombatEffects.js?build=20260828e';
 import { handleSpecialKill } from './KillProgression.js?build=20260825r';
 import { resolveProjectileLaunchHits, resolveProjectileTravelHits } from './ProjectileLaunchCollision.js?build=20260827e';
 import { shouldConsumeAmmo, upgradedProjectileCount } from './WeaponMechanics.js?build=20260825r';
-import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20261207r';
-import { syncWeaponSkin } from './SkinPresentation.js?build=20261207r';
-import { skinProjectileTint } from '../data/skins.js?build=20260901e';
+import { presentWeaponImpact, updateProjectilePresentation } from './WeaponPresentation.js?build=20261207s';
+import { syncWeaponSkin } from './SkinPresentation.js?build=20261207s';
+import { skinProjectileTint } from '../data/skins.js?build=20261207s';
 import { flashHit } from './HitFeedback.js?build=20261207q';
 import { ejectCasings } from './ShellCasings.js?build=20261207r';
 import {
@@ -314,7 +314,10 @@ export class CombatSystem {
   damageEnemy(enemy, amount, source = {}) {
     if (!enemy?.active) return;
     this.scene.readability?.hit(enemy, Math.min(enemy.hp, amount));
-    if (!source.burn) flashHit(enemy, this.scene.time.now);
+    if (!source.burn) {
+      flashHit(enemy, this.scene.time.now);
+      this.scene.sounds?.enemyHit?.(enemy);
+    }
     enemy.hp -= amount;
     if (enemy.hp <= 0) this.killEnemy(enemy, source);
   }
@@ -342,8 +345,10 @@ export class CombatSystem {
       this.scene.loot.dropBossReward(enemy.x, enemy.y, definition.rewardType);
       if (definition.id === 'shub') this.scene.barrier?.deactivate();
       if (this.scene.activeBoss === enemy) this.scene.activeBoss = null;
+      this.scene.events?.emit?.('boss-defeated', enemy);
     } else {
       this.scene.state.kills += 1;
+      this.scene.quips?.noteKill?.();
       this.scene.loot.dropGem(enemy.x, enemy.y, definition.xp || 1);
       handleSpecialKill(this.scene, definition, source);
     }
@@ -366,6 +371,7 @@ export class CombatSystem {
     });
     if (!burst || definition.boss) this.scene.flashEffect(enemy.x, enemy.y, 1, definition.boss ? 1.8 : .65);
     enemy.boomerTell?.destroy();
+    this.scene.sounds?.enemyDied?.(enemy);
     this.scene.creatures?.die(enemy);
     if (this.scene.spawner?.releaseEnemy) this.scene.spawner.releaseEnemy(enemy);
     else enemy.destroy();

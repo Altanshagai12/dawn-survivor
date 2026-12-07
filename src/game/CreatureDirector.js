@@ -3,13 +3,13 @@
 // boomer's fuse, the eye's spit, the Elder's roar and slash and Shub's charge tell
 // from the fight's own state, and leaves the dying body behind as a corpse.
 // It only reads the fight: no velocity, timer, hitbox or damage is changed here.
-import { CREATURE_ART } from '../config/assets.js?build=20261207r';
+import { CREATURE_ART } from '../config/assets.js?build=20261207s';
 import { isBossCharging } from './EnemyKnockback.js';
 import { holdHitStop } from './HitFeedback.js?build=20261207q';
-import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261207r';
+import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261207s';
 import {
   CreatureCorpses, creatureShadowOffset, playCreatureAction, playCreatureMove, resetCreature, restCreature,
-} from './CreatureArt.js?build=20261207p';
+} from './CreatureArt.js?build=20261207s';
 import { attachGroundShadow, syncGroundShadow } from './VisualEffects.js?build=20260825r';
 
 // Drawn while a boss's own atlas is still downloading; the fight goes on regardless.

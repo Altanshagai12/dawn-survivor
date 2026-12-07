@@ -1,36 +1,39 @@
-import { CHARACTER_ART, FX_ART, HERO_ATLASES, WEAPON_ART, WEAPONLESS_HERO_ATLASES, skinFxArt } from '../config/assets.js?build=20261207r';
-import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207n';
-import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261203b';
+import { CHARACTER_ART, FX_ART, HERO_ATLASES, QUIP_BUBBLE, WEAPON_ART, WEAPONLESS_HERO_ATLASES, skinFxArt } from '../config/assets.js?build=20261207s';
+import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207s';
+import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261207s';
 import { CombatReadability } from './CombatReadability.js?build=20261207n';
 import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js?build=20261203b';
-import { ReplayRecorder } from '../platform/ReplayRecorder.js?build=20261203b';
+import { ReplayRecorder } from '../platform/ReplayRecorder.js?build=20261207s';
 import { ENEMIES, RUN_SECONDS } from '../data/enemies.js?build=20260828i';
 import { HEROES } from '../data/heroes.js?build=20261207p';
-import { PREMIUM_SKINS } from '../data/skins.js?build=20260902d';
+import { PREMIUM_SKINS } from '../data/skins.js?build=20261207s';
 import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
-import { WEAPONS } from '../data/weapons.js?build=20261207r';
+import { WEAPONS } from '../data/weapons.js?build=20261207s';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261207n';
-import { CombatSystem } from './CombatSystem.js?build=20261207r';
-import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207r';
-import { CreatureDirector } from './CreatureDirector.js?build=20261207r';
-import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207r';
+import { CombatSystem } from './CombatSystem.js?build=20261207s';
+import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207s';
+import { CreatureDirector } from './CreatureDirector.js?build=20261207s';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207s';
 import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207p';
-import { EnemySystem } from './EnemySystem.js?build=20261207r';
+import { EnemySystem } from './EnemySystem.js?build=20261207s';
 import { InputController } from './InputController.js?build=20261001a';
-import { LootSystem } from './LootSystem.js?build=20260910b';
+import { LootSystem } from './LootSystem.js?build=20261207s';
 import { RunState } from './RunState.js?build=20260828f';
-import { Spawner } from './Spawner.js?build=20261207q';
+import { Spawner } from './Spawner.js?build=20261207s';
 import { SummonSystem } from './SummonSystem.js?build=20260910a';
 import { UpgradeEffectSystem } from './UpgradeEffectSystem.js?build=20260828e';
-import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207r';
-import { PremiumWeaponAudio } from './PremiumWeaponAudio.js?build=20261203b';
-import { presentWeaponShot } from './WeaponPresentation.js?build=20261207r';
-import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207r';
-import { createWeaponFx } from './WeaponFx.js?build=20261207r';
+import { WorldObstacleSystem } from './WorldObstacleSystem.js?build=20261207s';
+import { PremiumWeaponAudio } from './PremiumWeaponAudio.js?build=20261207s';
+import { presentWeaponShot } from './WeaponPresentation.js?build=20261207s';
+import { PremiumVfxDirector } from './PremiumVfxDirector.js?build=20261207s';
+import { createWeaponFx } from './WeaponFx.js?build=20261207s';
+import { HeroQuips } from './HeroQuips.js?build=20261207s';
+import { GameSounds } from './GameSounds.js?build=20261207s';
+import { bossDefeatedMoment } from './BossDefeatMoment.js?build=20261207s';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
-import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207r';
+import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207s';
 import {
   applyOriginalPlayerHitbox, characterSizeScale, PLAYER_DISPLAY_HEIGHT,
 } from './PlayerHitbox.js?build=20260902b';
@@ -38,7 +41,7 @@ import { createDirectionalAnimations, facingVector, playDirectional, removeDirec
 import { scoreForRun, survivalRecordMs } from './simulation.js?build=20260826j';
 import {
   applyWeaponSkin, destroyWeaponSkin, dropHeldWeapon, setWeaponSkinVisibility, syncWeaponSkin,
-} from './SkinPresentation.js?build=20261207r';
+} from './SkinPresentation.js?build=20261207s';
 import {
   attachGroundShadow, createGameTextures, createPlayerLights, createReloadIndicator,
   syncGroundShadow, syncPlayerLights, syncReloadIndicator,
@@ -81,12 +84,17 @@ export class GameScene extends Phaser.Scene {
     this.deferredVolleys = 0;
     this.autoReduced = false;
     this.diagnosticsAt = 0;
+    this.quips = null;
+    this.sounds = null;
+    this.hitStopUntil = 0;
+    this.hitStopStartedAt = 0;
   }
 
   preload() {
     preloadEnemyArt(this);
     if (!this.textures.exists(FX_ART.base.key)) this.load.atlas(FX_ART.base.key, FX_ART.base.atlas, FX_ART.base.json);
     if (!this.cache.json.exists(FX_ART.base.manifestKey)) this.load.json(FX_ART.base.manifestKey, FX_ART.base.manifest);
+    if (!this.textures.exists(QUIP_BUBBLE.key)) this.load.atlas(QUIP_BUBBLE.key, QUIP_BUBBLE.atlas, QUIP_BUBBLE.json);
     // Heroes redrawn with the pose-guided art: only the selected one is loaded, and
     // it always holds a separately drawn gun (the plain one unless a skin is worn).
     const art = Object.hasOwn(CHARACTER_ART, this.selection?.heroId) ? CHARACTER_ART[this.selection.heroId] : null;
@@ -145,7 +153,11 @@ export class GameScene extends Phaser.Scene {
       budget: { counter: 'activePremiumVfx', cap: 'premiumVfxCap' }, othersLive: () => this.premiumVfx.liveCount(),
     }) : null;
     this.premiumVfx.useAnimated(this.skinFx);
-    this.weaponAudio = new PremiumWeaponAudio({ voiceCap: this.performance.audioVoiceCap });
+    // The page's one sound engine (main.js); weapon sounds ride its weapon bus.
+    this.audio = this.game.registry.get('audio') || null;
+    this.weaponAudio = new PremiumWeaponAudio({ voiceCap: this.performance.audioVoiceCap, director: this.audio });
+    this.sounds = new GameSounds(this, this.audio);
+    this.sounds.startRun({ weaponId: this.state.weapon.id, skinId: this.state.skin?.id });
     this.weaponAudio.preloadSkin?.(this.state.skin);
     this.replayRecorder = new ReplayRecorder(this);
     this.inputController = new InputController(this);
@@ -159,6 +171,8 @@ export class GameScene extends Phaser.Scene {
     this.characterAbility = new CharacterAbilitySystem(this);
     this.summons = new SummonSystem(this);
     this.upgradeEffects = new UpgradeEffectSystem(this);
+    this.quips = new HeroQuips(this, { heroId: this.state.hero.id, lang: this.ui.i18n?.lang });
+    this.events.on('boss-defeated', () => bossDefeatedMoment(this));
     this.bindUi();
     this.ui.onPreferencesChange = () => this.applyPreferences();
     this.applyPreferences();
@@ -242,6 +256,11 @@ export class GameScene extends Phaser.Scene {
       this.enemySystem.playerInvulnerableUntil = this.time.now + 3000;
     }
     if (this.ended || this.choiceOpen) return;
+    // A hit-stop holds the whole world; the run clock and every deadline wait with it.
+    if (this.hitStopUntil) {
+      if (this.time.now < this.hitStopUntil) return;
+      this.endHitStop();
+    }
     this.frameMonitor.add(deltaMs, this.bullets.countActive(true), this.enemies.countActive(true));
     this.readability.update(this.time.now);
     if (this.time.now >= this.diagnosticsAt) {
@@ -277,17 +296,18 @@ export class GameScene extends Phaser.Scene {
     this.facing = facing;
     if (this.heroAnimator) {
       const velocity = this.player.body.velocity;
-      this.heroAnimator.update(facing, { x: input.moveX, y: input.moveY }, Math.hypot(velocity.x, velocity.y));
+      this.heroAnimator.update(facing, { x: input.moveX, y: input.moveY }, Math.hypot(velocity.x, velocity.y), input.firing);
     } else {
       playDirectional(this.player, this.playerAtlas.key, facing.x, facing.y,
         Math.hypot(input.moveX, input.moveY) > .08, { mirrorLeft: true });
     }
     updateShotFeedback(this, deltaSeconds);
     syncGroundShadow(this.player);
-    syncWeaponSkin(this.weaponSkin, this.player, deltaSeconds);
+    syncWeaponSkin(this.weaponSkin, this.player, deltaSeconds, this.heroAnimator?.glanceAngle);
     syncPlayerLights(this.playerLights, this.player);
     syncReloadIndicator(this.reloadIndicator, this.player, this.state, deltaSeconds);
     updateWeaponCharge(this.state, deltaSeconds, input);
+    this.sounds?.update(this.state);
     updateMovementFeedback(this, deltaSeconds, input);
     this.premiumVfx?.update(deltaSeconds);
     this.combat.update(deltaMs, input);
@@ -309,6 +329,23 @@ export class GameScene extends Phaser.Scene {
       this.ui.updateHud(this.state, RUN_SECONDS - this.state.elapsed);
       this.ui.showBoss(this.activeBoss?.active ? this.activeBoss : null);
     }
+  }
+
+  // Freezes the world for a beat (a boss falls). Animations and tweens keep
+  // playing; the run clock does not count it and every cooldown is pushed back.
+  hitStop(ms) {
+    if (this.ended || this.choiceOpen || this.hitStopUntil) return false;
+    this.hitStopStartedAt = this.time.now;
+    this.hitStopUntil = this.time.now + ms;
+    this.physics.pause();
+    return true;
+  }
+
+  endHitStop() {
+    if (!this.hitStopUntil) return;
+    rebaseRunDeadlines(this, Math.max(0, this.time.now - this.hitStopStartedAt));
+    this.hitStopUntil = 0;
+    if (!this.choiceOpen && !this.ended) this.physics.resume();
   }
 
   nearestEnemy(x, y, range, excluded = null) {
@@ -337,7 +374,7 @@ export class GameScene extends Phaser.Scene {
     this.abilityButton.classList.toggle('cooling-down', !cooldown.ready);
     this.abilityButton.style.setProperty('--ability-charge', `${cooldown.progress * 100}%`);
     this.abilityButton.textContent = cooldown.ready
-      ? 'DASH'
+      ? (this.ui.i18n?.lang === 'mn' ? 'ХАРАЙХ' : 'DASH')
       : `${(cooldown.remainingMs / 1000).toFixed(1)}s`;
   }
 
@@ -382,6 +419,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.pause();
     this.time.paused = true;
     const item = this.choiceQueue.shift();
+    this.sounds?.choiceOpened(item.type);
     let cards = item.type === 'tome'
       ? TOMES.filter((tome) => !this.state.owned.has(tome.id))
       : sampleUpgradeCards(this.state, item.type === 'chest' ? 1 : undefined);
@@ -396,9 +434,10 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
       this.state.applyUpgrade(choice.card);
+      this.sounds?.cue('upgrade.pick');
       this.applyPlayerSize();
       this.upgradeEffects.showAcquired(choice.card);
-      this.ui.toast(choice.card.name);
+      this.ui.toast(this.ui.i18n?.lang === 'mn' && choice.card.nameMn ? choice.card.nameMn : choice.card.name);
       break;
     }
     this.repelEnemies();
@@ -467,6 +506,9 @@ export class GameScene extends Phaser.Scene {
   async endRun(won) {
     if (this.ended) return;
     this.ended = true;
+    this.hitStopUntil = 0;
+    if (won) this.quips?.say('dawn');
+    this.sounds?.endRun(won);
     const replay = this.replayRecorder?.freeze(this.state.elapsed * 1000);
     this.inputController.reset();
     this.physics.pause();
@@ -554,6 +596,8 @@ export class GameScene extends Phaser.Scene {
     this.physics.resume();
     this.scene.resume();
     this.ui.toast(this.ui.i18n.lang === 'mn' ? '3 секунд хамгаалалт' : 'Protected for 3 seconds');
+    this.quips?.say('revive');
+    this.sounds?.revived();
     return true;
   }
 
@@ -587,6 +631,10 @@ export class GameScene extends Phaser.Scene {
       this.weaponlessHeroAtlas = null;
     }
     this.endingToken = null;
+    this.quips?.destroy();
+    this.quips = null;
+    this.sounds = null;
+    this.hitStopUntil = 0;
     this.heroAnimator?.destroy();
     this.heroAnimator = null;
     if (this.heroArt) {

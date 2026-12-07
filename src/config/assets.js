@@ -1,10 +1,17 @@
 const base = './assets';
 
 export const WEAPON_ART = {
-  revolver: `${base}/ui/weapons/rune-revolver.webp?build=20260827b`,
-  shotgun: `${base}/ui/weapons/grave-shotgun.webp?build=20260827b`,
-  crossbow: `${base}/ui/weapons/night-crossbow.webp?build=20260827b`,
-  flame: `${base}/ui/weapons/ember-cannon.webp?build=20260827b`,
+  revolver: `${base}/ui/weapons/rune-revolver.webp?build=20261207s`,
+  shotgun: `${base}/ui/weapons/grave-shotgun.webp?build=20261207s`,
+  crossbow: `${base}/ui/weapons/night-crossbow.webp?build=20261207s`,
+  flame: `${base}/ui/weapons/ember-cannon.webp?build=20261207s`,
+};
+
+// The hero's speech bubble (scripts/art/quip-bubble.mjs): a NineSlice panel + tail.
+export const QUIP_BUBBLE = {
+  key: 'quip-bubble',
+  atlas: `${base}/ui/quip-bubble.webp?build=20261207s`,
+  json: `${base}/ui/quip-bubble.json?build=20261207s`,
 };
 
 export const HERO_ATLASES = {

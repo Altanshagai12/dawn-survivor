@@ -1,6 +1,8 @@
 // Animation state of a hero drawn with the pose-guided art (assets/characters/<id>):
 // idle and run in five drawn directions (the left three are mirrored), a hit
-// reaction, and a death or victory pose when the run ends.
+// reaction, a death or victory pose when the run ends, and a short victory pose
+// mid-run (a boss falls) while the player stands still. A hero left standing looks
+// around now and then: the body turns to one side, back, to the other side, back.
 import { directionRowFromVector } from './simulation.js?build=20260826j';
 
 // Screen rows as directionRowFromVector numbers them: 0 n, 1 ne, 2 e, 3 se, 4 s, 5 sw, 6 w, 7 nw.
@@ -9,6 +11,16 @@ const SECTOR = Math.PI / 4;
 const TURN_MARGIN = .14;          // radians past a sector edge before the body turns
 const BACKPEDAL_DOT = -.35;       // moving this much against the facing plays the run backwards
 const COMPLETE = 'animationcomplete';
+const FIDGET_AFTER_MS = 5000;     // standing still this long before the first look around
+const FIDGET_GAP_MS = [6000, 9500];
+const GLANCE_MS = 900;            // each look to a side; then back to the front for half of it
+
+// The steps of one look around, as row offsets and how long each is held.
+export function glanceSteps(first) {
+  return [[first, GLANCE_MS], [0, GLANCE_MS / 2], [-first, GLANCE_MS], [0, 1]];
+}
+
+const rowAngle = (row) => row * SECTOR - Math.PI / 2;
 
 export function heroAnimationKey(art, anim, dir) {
   return `${art.key}-${anim}-${dir}`;
@@ -63,6 +75,9 @@ export function isBackpedal(moveX, moveY, faceX, faceY) {
 export class HeroAnimator {
   constructor(sprite, art, manifest, baseSpeed) {
     Object.assign(this, { sprite, art, manifest, baseSpeed, mode: 'move', row: 4, onEnd: null });
+    this.idleSince = 0;
+    this.fidget = null;
+    this.glanceAngle = undefined;
     this.onComplete = (animation) => {
       const key = animation?.key;
       if (this.mode === 'hurt' && key?.startsWith(`${art.key}-hurt-`)) this.mode = 'move';
@@ -85,10 +100,19 @@ export class HeroAnimator {
     else this.sprite.play(config);
   }
 
-  update(facing, move, speed) {
+  update(facing, move, speed, firing = false) {
+    // Moving or shooting takes the hero straight out of a mid-run victory pose.
+    if (this.mode === 'cheer' && (firing || Math.hypot(move.x, move.y) > .08)) this.mode = 'move';
     if (this.mode !== 'move') return;
+    const previous = this.row;
     this.row = stickyDirectionRow(facing.x, facing.y, this.row);
-    const { dir, flipX } = drawnDirection(this.row);
+    const now = this.sprite.scene?.time?.now ?? 0;
+    const moving = Math.hypot(move.x, move.y) > .08;
+    if (moving || firing || this.row !== previous) { this.idleSince = now; this.fidget = null; }
+    const shown = moving ? this.row : (this.row + this.glance(now) + 8) % 8;
+    // The gun turns with a glance; undefined = the aim decides.
+    this.glanceAngle = shown === this.row ? undefined : rowAngle(shown);
+    const { dir, flipX } = drawnDirection(shown);
     this.sprite.setFlipX?.(flipX);
     this.sprite.directionRow = this.row;
     const anims = this.sprite.anims;
@@ -101,8 +125,25 @@ export class HeroAnimator {
     }
   }
 
+  // Row offset of the current look around (0 = facing where the aim is).
+  glance(now) {
+    if (now - this.idleSince < FIDGET_AFTER_MS) { this.nextFidgetAt = 0; return 0; }
+    if (!this.fidget) {
+      if (now < (this.nextFidgetAt || 0)) return 0;
+      this.fidget = { at: now, steps: glanceSteps(Math.random() < .5 ? 1 : -1) };
+    }
+    let t = now - this.fidget.at;
+    for (const [offset, ms] of this.fidget.steps) {
+      if (t < ms) return offset;
+      t -= ms;
+    }
+    this.fidget = null;
+    this.nextFidgetAt = now + FIDGET_GAP_MS[0] + Math.random() * (FIDGET_GAP_MS[1] - FIDGET_GAP_MS[0]);
+    return 0;
+  }
+
   hurt() {
-    if (this.mode !== 'move') return;
+    if (this.mode !== 'move' && this.mode !== 'cheer') return;
     this.mode = 'hurt';
     if (this.sprite.anims) this.sprite.anims.timeScale = 1;
     this.play('hurt', drawnDirection(this.row).dir);
@@ -124,6 +165,24 @@ export class HeroAnimator {
     this.play(anim, dir);
   }
 
+  // The victory pose for a moment (a boss fell), only when standing still; any
+  // move or shot ends it at once (update), so it never takes control away.
+  cheer(ms) {
+    const spec = this.manifest.anims.victory;
+    const anims = this.sprite.anims;
+    if (this.mode !== 'move' || !spec || (anims?.currentAnim && !anims.currentAnim.key.includes('-idle-'))) return false;
+    this.mode = 'cheer';
+    this.sprite.setFlipX?.(false);
+    this.play('victory', spec.dirs[0]);
+    // The whole gesture in ms, then its last frame holds for a beat.
+    if (anims) anims.timeScale = spec.frames / spec.fps * 1000 / ms;
+    const token = this.cheerToken = {};
+    this.sprite.scene?.time?.delayedCall?.(ms + 250, () => {
+      if (this.cheerToken === token && this.mode === 'cheer') this.mode = 'move';
+    });
+    return true;
+  }
+
   endingMs(won) {
     const spec = this.manifest.anims[won ? 'victory' : 'death'];
     return spec ? Math.ceil(spec.frames / spec.fps * 1000) : 0;
@@ -131,6 +190,8 @@ export class HeroAnimator {
 
   reset() {
     this.mode = 'move';
+    this.fidget = null;
+    this.glanceAngle = undefined;
     this.onEnd = null;
   }
 

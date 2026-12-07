@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SkinCommerce } from '../src/commerce/SkinCommerce.js?build=20261207r';
-import { skinProduct } from '../src/data/skinProducts.js?build=20261207r';
-import { hasWeaponSkinAccess, selectedWeaponSkin, normalizeWeaponSkinProfile } from '../src/data/weaponSkins.js?build=20261207r';
+import { SkinCommerce } from '../src/commerce/SkinCommerce.js?build=20261207s';
+import { skinProduct } from '../src/data/skinProducts.js?build=20261207s';
+import { hasWeaponSkinAccess, selectedWeaponSkin, normalizeWeaponSkinProfile } from '../src/data/weaponSkins.js?build=20261207s';
 import { commerceFixture } from './helpers/skin-commerce-fixture.js';
 
 const A = 'shana-astral-warden';

@@ -1,4 +1,4 @@
-import { loadPreferences, savePreferences } from '../game/PlayPreferences.js?build=20261203b';
+import { loadPreferences, savePreferences } from '../game/PlayPreferences.js?build=20261207s';
 
 export class PlaySettings {
   constructor(ui) {
@@ -19,7 +19,7 @@ export class PlaySettings {
         <option value="full">${copy('Full', 'Бүрэн')}</option>
         <option value="reduced">${copy('Reduced', 'Багасгасан')}</option></select></label>
       ${[['shake', 'Screen shake', 'Дэлгэц доргилт'], ['damageNumbers', 'Damage numbers', 'Онолтын тоо'],
-        ['sound', 'Combat sound', 'Тулааны дуу'], ['diagnostics', 'Performance display', 'Гүйцэтгэл харуулах']]
+        ['sound', 'Sound', 'Дуу'], ['music', 'Music', 'Хөгжим'], ['diagnostics', 'Performance display', 'Гүйцэтгэл харуулах']]
         .map(([name, en, local]) => `<label class="setting-row">${copy(en, local)}<input type="checkbox" name="${name}"></label>`).join('')}
       <p class="settings-note">${copy('Visual settings keep damage and hitboxes unchanged.', 'Дүрслэлийн тохиргоо гэмтэл, онолтын хүрээг өөрчлөхгүй.')}</p>
       <button type="button" class="primary settings-close">${copy('DONE', 'БОЛСОН')}</button></div>`;
@@ -30,6 +30,7 @@ export class PlaySettings {
       input.addEventListener('change', () => {
         ui.preferences[input.name] = input.type === 'checkbox' ? input.checked : input.value;
         savePreferences(ui.preferences);
+        ui.audio?.setPreferences?.(ui.preferences);
         ui.onPreferencesChange?.();
       });
     });

@@ -1,0 +1,58 @@
+{
+ "frames": {
+  "panel": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 386,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 386,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 128
+   }
+  },
+  "tail": {
+   "frame": {
+    "x": 390,
+    "y": 0,
+    "w": 55,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 55,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 55,
+    "h": 45
+   }
+  }
+ },
+ "meta": {
+  "image": "quip-bubble.webp",
+  "size": {
+   "w": 445,
+   "h": 128
+  },
+  "scale": "1",
+  "slice": {
+   "left": 46,
+   "right": 46,
+   "top": 46,
+   "bottom": 46
+  }
+ }
+}

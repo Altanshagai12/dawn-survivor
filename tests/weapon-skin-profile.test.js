@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PREMIUM_SKINS } from '../src/data/skins.js?build=20260903d';
+import { PREMIUM_SKINS } from '../src/data/skins.js?build=20261207s';
 import {
   applySkinEntitlements, hasWeaponSkinAccess, normalizeWeaponSkinProfile,
   selectedWeaponSkin, setWeaponSkin, weaponSkinOptions,
-} from '../src/data/weaponSkins.js?build=20261207r';
-import { skinProduct, SKIN_WEAPON_IDS, SKIN_STORE_CATALOG, matchesSkinCatalog } from '../src/data/skinProducts.js?build=20261207r';
+} from '../src/data/weaponSkins.js?build=20261207s';
+import { skinProduct, SKIN_WEAPON_IDS, SKIN_STORE_CATALOG, matchesSkinCatalog } from '../src/data/skinProducts.js?build=20261207s';
 
 const A = 'shana-astral-warden';
 const B = 'diamond-bloodmoon-regent';

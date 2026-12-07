@@ -1,4 +1,4 @@
-import { weaponGrip, weaponHandPosition, weaponMuzzleUV } from './WeaponHandAnchors.js?build=20261207n';
+import { weaponGrip, weaponHandPosition, weaponMuzzleUV } from './WeaponHandAnchors.js?build=20261207s';
 
 export const WEAPON_SKIN_ALPHA = .96;
 // How far the gun kicks back along the aim, and how much its muzzle lifts, at the

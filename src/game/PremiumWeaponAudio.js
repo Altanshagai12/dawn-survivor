@@ -12,8 +12,13 @@ function envelope(parameter, now, gain, duration) {
   parameter.exponentialRampToValueAtTime(.0001, now + duration);
 }
 
+// Gun sounds of a run. With the page's AudioDirector (src/audio) it plays on the
+// shared context and buses: the real recorded shot, reload and impact first, with a
+// skin's own sound layered on top; the old synthesized sounds only fill in for a
+// cue that has no recording yet. Without a director it runs its own small mix.
 export class PremiumWeaponAudio {
   constructor(options = {}) {
+    this.director = options.director || null;
     const environment = options.environment || (options.AudioContext || options.window ? options : globalThis);
     this.host = environment.window || environment;
     this.AudioContext = environment.AudioContext || environment.webkitAudioContext
@@ -32,6 +37,7 @@ export class PremiumWeaponAudio {
     this.unlockFromGesture = () => { this.unlock(); };
     this.host.addEventListener?.('pointerdown', this.unlockFromGesture, { capture: true, once: true });
     this.host.addEventListener?.('keydown', this.unlockFromGesture, { capture: true, once: true });
+    if (this.director?.context) this.createMix();
   }
 
   preloadSkin(skin) {
@@ -47,6 +53,11 @@ export class PremiumWeaponAudio {
   }
 
   unlock() {
+    if (this.director) {
+      const unlocked = this.director.unlock();
+      if (unlocked && !this.context && this.director.context) this.createMix();
+      return unlocked;
+    }
     if (!this.AudioContext) return false;
     try {
       if (!this.context) this.createMix();
@@ -56,6 +67,14 @@ export class PremiumWeaponAudio {
   }
 
   createMix() {
+    if (this.director) {
+      this.context = this.director.context;
+      this.weaponBus = this.director.bus('weapon');
+      this.impactBus = this.director.bus('impact');
+      this.compressor = this.director.compressor;
+      this.decodePending();
+      return;
+    }
     this.context = new this.AudioContext();
     this.master = this.context.createGain();
     this.weaponBus = this.context.createGain();
@@ -88,6 +107,11 @@ export class PremiumWeaponAudio {
   setEnabled(enabled) {
     this.enabled = enabled;
     if (this.master) this.master.gain.value = enabled ? .58 : 0;
+  }
+
+  // A recorded cue from the director's bank (false when it has none yet).
+  cue(name, options) {
+    return Boolean(this.enabled && this.director?.cue(name, options));
   }
 
   variant(event, count) {
@@ -137,10 +161,11 @@ export class PremiumWeaponAudio {
   play(weaponId, skin = null, state = null) {
     if (!this.context || this.context.state !== 'running') return false;
     const profile = weaponSoundProfile(weaponId, skin, state);
-    const sampled = skin && this.playBuffer(this.variant(weaponId, 3),
-      .78 + Math.min(.14, (profile.powerScale || 1) * .075), this.weaponBus, 0, 3);
-    if (!sampled) this.playSweetener(profile, 1);
-    this.playWeaponBody(profile, sampled ? .44 : .82);
+    const real = this.cue(`${weaponId}.shot`, { gain: .9 + Math.min(.12, (profile.powerScale || 1) * .06) });
+    const sampled = skin && (this.cue(`skin.${skin.id}`) || this.playBuffer(this.variant(weaponId, 3),
+      (real ? .5 : .78) + Math.min(.14, (profile.powerScale || 1) * .075), this.weaponBus, 0, 3));
+    if (!real && !sampled) this.playSweetener(profile, 1);
+    if (!real) this.playWeaponBody(profile, sampled ? .44 : .82);
     this.shotCounter += 1;
     if (skin && profile.accents?.length && this.shotCounter % 2 === 0) {
       const elemental = profile.accents.some((family) => ['pyro', 'frost', 'electro'].includes(family));
@@ -153,6 +178,7 @@ export class PremiumWeaponAudio {
   playImpact(bullet, state) {
     if (!this.context || this.context.state !== 'running') return false;
     const weaponId = bullet?.weaponId || state?.weapon?.id || 'revolver';
+    if (this.cue(`${weaponId}.impact`)) return true;
     if (this.skin && this.playBuffer(this.variant(`${weaponId}-impact`, 2), .46,
       this.impactBus, 0, 1)) return true;
     this.playNoiseBurst(520, .055, .075, this.impactBus);
@@ -161,6 +187,8 @@ export class PremiumWeaponAudio {
 
   playReload(stage, weaponId, skin, state) {
     if (!this.context || this.context.state !== 'running') return false;
+    if (stage === 'start') this.cue(`${weaponId}.dry`);
+    if (this.cue(`${weaponId}.${stage === 'complete' ? 'reloadEnd' : 'reloadStart'}`)) return true;
     if (skin && this.playBuffer(this.variant(`${weaponId}-reload`, 2), stage === 'complete' ? .58 : .34,
       this.weaponBus, 0, 2)) return true;
     const profile = weaponSoundProfile(weaponId, skin, state);
@@ -275,7 +303,8 @@ export class PremiumWeaponAudio {
     this.host.removeEventListener?.('keydown', this.unlockFromGesture, true);
     this.activeSources.forEach((_priority, source) => { try { source.stop(); } catch { /* already stopped */ } });
     this.activeSources.clear();
-    this.context?.close?.().catch(() => {});
+    // The director's context belongs to the page and outlives the run.
+    if (!this.director) this.context?.close?.().catch(() => {});
     this.context = null;
     this.buffers.clear();
     this.pendingBuffers.clear();

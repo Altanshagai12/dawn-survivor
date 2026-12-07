@@ -1,9 +1,9 @@
 import { activePresentationRecipe, upgradePresentation } from './UpgradePresentationProfiles.js?build=20260828e';
-import { skinProjectileAnchor, skinProjectileRotation } from '../data/skins.js?build=20260902b';
+import { skinProjectileAnchor, skinProjectileRotation } from '../data/skins.js?build=20261207s';
 import { syncProjectileVisualRotation } from './ProjectileGeometry.js?build=20260903c';
 import { premiumProjectileScale, premiumProjectileCoreScale } from './PremiumProjectileSizing.js?build=20260903c';
-import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207r';
-import { fxProjectileScale, fxSizeScale } from './WeaponFx.js?build=20261207r';
+import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207s';
+import { fxProjectileScale, fxSizeScale } from './WeaponFx.js?build=20261207s';
 
 export { premiumProjectileScale, premiumProjectileCoreScale };
 

@@ -1,5 +1,5 @@
-import { hasWeaponSkinAccess } from '../data/weaponSkins.js?build=20261207r';
-import { SKIN_PRICE_MNT, SKIN_BUNDLE_PRICE_MNT } from '../data/skinProducts.js?build=20261207r';
+import { hasWeaponSkinAccess } from '../data/weaponSkins.js?build=20261207s';
+import { SKIN_PRICE_MNT, SKIN_BUNDLE_PRICE_MNT } from '../data/skinProducts.js?build=20261207s';
 
 const COPY = {
   en: {
@@ -189,6 +189,8 @@ export class WeaponPurchaseModal {
       await action();
       if (revision === this.revision) this.message = success;
       this.onChange();
+      // main.js plays the purchase sound on the page's audio engine.
+      if (success === this.copy.success) globalThis.dispatchEvent?.(new CustomEvent('dawn:purchase-done'));
     } catch (error) { if (revision === this.revision) this.message = this.errorText(error); }
     finally { this.busy = false; this.render(); }
   }

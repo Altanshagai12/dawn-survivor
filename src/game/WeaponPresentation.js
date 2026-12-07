@@ -1,7 +1,7 @@
-import { triggerShotFeedback } from './PlayerFeedback.js?build=20261207r';
+import { triggerShotFeedback } from './PlayerFeedback.js?build=20261207s';
 import { presentSummonImpact, updateSummonTrail } from './SummonPresentation.js?build=20260910a';
-import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207r';
-import { fxSizeScale } from './WeaponFx.js?build=20261207r';
+import { heldWeaponMuzzle, pastMuzzle } from './SkinPresentation.js?build=20261207s';
+import { fxSizeScale } from './WeaponFx.js?build=20261207s';
 
 export const WEAPON_EFFECT_PROFILES = Object.freeze({
   revolver: Object.freeze({ color: 0xffead8, tracer: 60, shake: .00105, duration: 105, visualScale: 1.4 }),

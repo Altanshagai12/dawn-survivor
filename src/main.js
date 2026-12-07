@@ -1,17 +1,18 @@
+import { AudioDirector } from './audio/AudioDirector.js?build=20261207s';
 import { HEROES } from './data/heroes.js?build=20261207p';
 import { ReviveCommerce } from './commerce/ReviveCommerce.js?build=20261207a';
-import { SkinCommerce } from './commerce/SkinCommerce.js?build=20261207r';
-import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20261207r';
-import { WEAPONS } from './data/weapons.js?build=20261207r';
-import { BootScene } from './game/BootScene.js?build=20261207r';
-import { GameScene } from './game/GameScene.js?build=20261207r';
+import { SkinCommerce } from './commerce/SkinCommerce.js?build=20261207s';
+import { normalizeWeaponSkinProfile } from './data/weaponSkins.js?build=20261207s';
+import { WEAPONS } from './data/weapons.js?build=20261207s';
+import { BootScene } from './game/BootScene.js?build=20261207s';
+import { GameScene } from './game/GameScene.js?build=20261207s';
 import { canvasSize, deviceDpr, installRenderResolution, renderResolution } from './game/renderResolution.js?build=20261207n';
 import { installVisibleResume } from './game/runtimeLifecycle.js?build=20260825r';
 import { singleFlight, startFreshRun } from './game/runLifecycle.js?build=20260901i';
 import { defaultProfile, initPlatform } from './platform/usion.js?build=20261207a';
-import { createI18n } from './ui/i18n.js?build=20260826l';
+import { createI18n } from './ui/i18n.js?build=20261207s';
 import { installInteractionGuards } from './ui/interactionGuards.js?build=20260826h';
-import { UIController } from './ui/UIController.js?build=20261207r';
+import { UIController } from './ui/UIController.js?build=20261207s';
 import { gameViewportSize, installAutoLandscape, requestLandscape } from './ui/orientation.js?build=20260826b';
 
 async function boot() {
@@ -24,6 +25,15 @@ async function boot() {
   const reviveCommerce = new ReviveCommerce({ platform });
   const i18n = createI18n(platform.config.language);
   const ui = new UIController({ heroes: HEROES, weapons: WEAPONS, i18n, profile, platform, commerce });
+  // One audio engine for the whole page (music + every sound); see src/audio.
+  const audio = new AudioDirector();
+  ui.audio = audio;
+  audio.setPreferences(ui.preferences);
+  void audio.loadBank().then(() => { if (!ui.el.menu.classList.contains('hidden')) audio.music.play('menu'); });
+  document.addEventListener('click', (event) => {
+    if (event.target?.closest?.('button')) audio.cue('ui.tap');
+  }, true);
+  addEventListener('dawn:purchase-done', () => audio.cue('purchase.done'));
   // A store outage must not delay or freeze the free game.
   void commerce.refresh().then(() => ui.renderLoadout()).catch(() => {});
 
@@ -49,6 +59,8 @@ async function boot() {
     scale: { mode: Phaser.Scale.NONE, width: canvas.width, height: canvas.height },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     scene: [BootScene, GameScene],
+    // Phaser's own sound system stays off: src/audio owns the single AudioContext.
+    audio: { noAudio: true },
     fps: { target: 60, min: 30, smoothStep: true, forceSetTimeOut: false },
   });
   installVisibleResume(game);
@@ -62,6 +74,7 @@ async function boot() {
   game.registry.set('profile', profile);
   game.registry.set('ui', ui);
   game.registry.set('i18n', i18n);
+  game.registry.set('audio', audio);
 
   ui.onStart = singleFlight(async (selection) => {
     ui.setRunStartPending(true);

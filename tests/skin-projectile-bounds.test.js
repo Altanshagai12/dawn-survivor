@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { PREMIUM_SKINS, skinProjectileAnchor } from '../src/data/skins.js';
 import { WEAPONS } from '../src/data/weapons.js';
 import { skinProjectileEnvelope } from '../src/data/skinProjectileBounds.js';
-import { premiumProjectileCoreScale, premiumProjectileScale } from '../src/game/PremiumVfxDirector.js?build=20261207r';
+import { premiumProjectileCoreScale, premiumProjectileScale } from '../src/game/PremiumVfxDirector.js?build=20261207s';
 
 test('all 32 opaque skin projectile cores fit the shared 25% larger hit radius, including size upgrades', async () => {
   const frames = { revolver: 5, shotgun: 6, crossbow: 3, flame: 4 };

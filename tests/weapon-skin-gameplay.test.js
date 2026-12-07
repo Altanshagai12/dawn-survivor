@@ -6,7 +6,7 @@ import { PREMIUM_SKINS, skinProjectileAnchor, skinProjectileRotation } from '../
 import { WEAPONS } from '../src/data/weapons.js';
 import { RunState } from '../src/game/RunState.js';
 import { PLAYER_DISPLAY_HEIGHT, playerHitboxGeometry } from '../src/game/PlayerHitbox.js';
-import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js?build=20261207r';
+import { PremiumVfxDirector, premiumProjectileScale, premiumProjectileCoreScale } from '../src/game/PremiumVfxDirector.js?build=20261207s';
 import { restorePlayerTint, syncWeaponSkin } from '../src/game/SkinPresentation.js';
 
 globalThis.Phaser = {
@@ -15,7 +15,7 @@ globalThis.Phaser = {
 };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js?build=20261207r');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261207s');
 // Heroes still on the original 6x8 art; redrawn heroes are covered by hero-art.test.js.
 const LEGACY_HEROES = Object.values(HEROES).filter((hero) => !Object.hasOwn(CHARACTER_ART, hero.id));
 

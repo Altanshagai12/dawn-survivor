@@ -112,6 +112,7 @@ export class LootSystem {
     }
     if (state.flags.excitement) state.excitementUntil = state.elapsed + 1;
     const gained = state.gainXp(gem.xpValue || 1);
+    this.scene.sounds?.xp?.();
     gem.destroy();
     if (gained) this.scene.queueLevelUps(gained);
   }
@@ -119,6 +120,7 @@ export class LootSystem {
   collectChest(chest) {
     if (!chest.active) return;
     const rewardType = chest.getData('rewardType') || 'chest';
+    this.scene.sounds?.cue?.('chest.open');
     chest.floatTween?.stop();
     chest.destroy();
     this.scene.openBossReward(rewardType);

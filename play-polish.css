@@ -37,3 +37,17 @@
   .settings-panel .primary { min-height: 35px; padding: 8px; }
   .performance-display { top: 48px; font-size: 9px; }
 }
+
+/* A big centred line for a moment of the run ("BOSS DEFEATED"). */
+.moment-banner { position: fixed; z-index: 21; left: 50%; top: 30%; transform: translate(-50%, -50%);
+  pointer-events: none; white-space: nowrap; font-weight: 900; letter-spacing: .14em;
+  font-size: clamp(22px, 6.4vw, 44px); color: #ffe7a6;
+  text-shadow: 0 0 18px rgba(255, 196, 92, .55), 0 2px 0 #3a2108, 0 4px 14px rgba(0, 0, 0, .85); }
+.moment-banner.playing { animation: moment-banner 1.8s ease-out forwards; }
+@keyframes moment-banner {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -54%) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) { .moment-banner.playing { animation-duration: .01s; animation-fill-mode: none; } }

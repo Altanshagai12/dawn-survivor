@@ -1,4 +1,4 @@
-import { CHARACTER_ART, HERO_ATLASES, STATIC_ASSETS } from '../config/assets.js?build=20261207r';
+import { CHARACTER_ART, HERO_ATLASES, STATIC_ASSETS } from '../config/assets.js?build=20261207s';
 import { createDirectionalAnimations } from './animations.js?build=20260828g';
 
 // Heroes, enemies and bosses redrawn with the pose-guided art load with the run.

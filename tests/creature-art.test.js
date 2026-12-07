@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CREATURE_ART } from '../src/config/assets.js?build=20261207r';
+import { CREATURE_ART } from '../src/config/assets.js?build=20261207s';
 import { BOSSES, ENEMIES } from '../src/data/enemies.js?build=20260828i';
-import { BOSS_ART_LEAD_S } from '../src/game/CreatureArtLibrary.js?build=20261207r';
-import { CreatureDirector, SPIT_LEAD_MS, enemyStride } from '../src/game/CreatureDirector.js?build=20261207r';
-import { Spawner } from '../src/game/Spawner.js?build=20261207q';
+import { BOSS_ART_LEAD_S } from '../src/game/CreatureArtLibrary.js?build=20261207s';
+import { CreatureDirector, SPIT_LEAD_MS, enemyStride } from '../src/game/CreatureDirector.js?build=20261207s';
+import { Spawner } from '../src/game/Spawner.js?build=20261207s';
 import { checkCreatureArt } from '../scripts/art/check-character-art.mjs';
 import { RIGS as ENEMY_RIGS } from '../scripts/art/creature-rigs.mjs';
 import { BOSS_RIGS } from '../scripts/art/creature-rigs-bosses.mjs';

@@ -1,5 +1,5 @@
 import { TEN_MINUTES_BALANCE } from '../config/balance.js?build=20260828i';
-import { DAMAGE_SOURCE } from './EnemySystem.js?build=20261207r';
+import { DAMAGE_SOURCE } from './EnemySystem.js?build=20261207s';
 
 const BODY_CLAMP_EPSILON = 0.01;
 

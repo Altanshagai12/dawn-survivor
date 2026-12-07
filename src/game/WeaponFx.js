@@ -1,4 +1,4 @@
-import { WEAPONS } from '../data/weapons.js?build=20261207r';
+import { WEAPONS } from '../data/weapons.js?build=20261207s';
 
 // Animated weapon effects drawn by hand (scripts/art/codex-fx.mjs) and packed into
 // one atlas per set (scripts/art/build-fx-atlas.mjs): muzzle flashes, flying

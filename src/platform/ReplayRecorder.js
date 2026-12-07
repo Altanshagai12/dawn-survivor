@@ -38,7 +38,7 @@ export class ReplayRecorder {
       this.ctx.fillText('♥'.repeat(Math.max(0, Math.ceil(this.scene.state.hp))), 14, 17);
       this.ctx.fillStyle = '#fff'; this.ctx.textAlign = 'center';
       this.ctx.fillText(document.getElementById('timer')?.textContent || '', width / 2, 17);
-      this.ctx.textAlign = 'right'; this.ctx.fillText(`LV ${this.scene.state.level}`, width - 14, 17);
+      this.ctx.textAlign = 'right'; this.ctx.fillText(`${this.scene.ui?.i18n?.lang === 'mn' ? 'ТҮВ' : 'LV'} ${this.scene.state.level}`, width - 14, 17);
       this.pending = new Promise((resolve) => this.canvas.toBlob((blob) => {
         if (!this.destroyed && this.generation === generation && blob) this.buffer.addFrame(time, blob);
         resolve();

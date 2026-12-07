@@ -60,17 +60,18 @@ const GRIPS = Object.freeze({
   base: [[.215, .64], [.38, .56], [.33, .6], [.31, .625]],
 });
 const WEAPON_IDS = ['revolver', 'shotgun', 'crossbow', 'flame'];
-// Mouth / bolt-tip centers inspected on the 768×384 weapon canvases. These
+// Mouth / bolt-tip centers on the 768×384 weapon canvases (redrawn guns:
+// scripts/art/build-gun-art.mjs finds the barrel end, anchors.json). These
 // are separate from the rear-hand pivot: each illustration has its own shape.
 const MUZZLES = Object.freeze({
-  'shana-astral-warden': [[619, 122], [661, 142], [630, 245], [606, 235]],
-  'diamond-bloodmoon-regent': [[688, 131], [721, 176], [730, 197], [695, 251]],
-  'scarlett-sunforge-phoenix': [[611, 123], [683, 258], [645, 308], [601, 271]],
-  'hina-void-lotus': [[623, 144], [642, 153], [632, 187], [584, 173]],
-  'shana-celestial-dragon-sovereign': [[616, 124], [635, 170], [629, 266], [594, 268]],
-  'diamond-obsidian-eclipse-valkyrie': [[684, 133], [725, 169], [732, 191], [655, 246]],
-  'scarlett-prismatic-tempest-seraph': [[554, 134], [646, 261], [597, 311], [592, 284]],
-  'hina-nine-tail-chrono-kitsune': [[627, 114], [681, 119], [628, 184], [650, 151]],
+  'shana-astral-warden': [[619, 122], [672, 146], [630, 245], [633, 235]],
+  'diamond-bloodmoon-regent': [[688, 131], [721, 176], [730, 197], [710, 251]],
+  'scarlett-sunforge-phoenix': [[634, 123], [708, 250], [645, 308], [614, 271]],
+  'hina-void-lotus': [[623, 144], [656, 154], [632, 187], [627, 173]],
+  'shana-celestial-dragon-sovereign': [[616, 124], [635, 170], [629, 266], [620, 267]],
+  'diamond-obsidian-eclipse-valkyrie': [[684, 133], [725, 169], [732, 191], [690, 246]],
+  'scarlett-prismatic-tempest-seraph': [[565, 135], [668, 253], [597, 311], [620, 284]],
+  'hina-nine-tail-chrono-kitsune': [[639, 110], [681, 119], [628, 184], [668, 151]],
   base: [[705, 100], [702, 128], [708, 171], [708, 174]],
 });
 

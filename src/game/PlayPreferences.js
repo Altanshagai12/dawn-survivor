@@ -5,6 +5,7 @@ export function normalizePreferences(value = {}) {
     shake: value.shake !== false,
     damageNumbers: value.damageNumbers !== false,
     sound: value.sound !== false,
+    music: value.music !== false,
     diagnostics: value.diagnostics === true,
   };
 }

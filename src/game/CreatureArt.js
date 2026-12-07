@@ -3,7 +3,7 @@
 // actions (attack, ignite, wind-up, entrance) and a death that plays on a pooled
 // corpse sprite, so the enemy itself is released at once and the fight is unchanged.
 // State lives on the pooled sprite: creatureRow (facing), creatureAction (one-shot).
-import { drawnDirection, heroAnimationKey, stickyDirectionRow } from './HeroAnimator.js?build=20261207n';
+import { drawnDirection, heroAnimationKey, stickyDirectionRow } from './HeroAnimator.js?build=20261207s';
 
 const COMPLETE = 'animationcomplete';
 const FACE_SPEED = 4;               // px/s below which a creature keeps its facing

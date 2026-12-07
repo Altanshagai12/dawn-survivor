@@ -17,6 +17,16 @@ const COPY = {
   },
 };
 
+// Creature names on screen (the boss bar and "… approaches"); the data keeps English.
+const ENEMY_NAMES_MN = Object.freeze({
+  tentacle: 'Сүүлт', boomer: 'Бөмбөгчин', eye: 'Нүд', elder: 'Эртний', shub: 'Шуб-Ниггурат',
+});
+
+export function enemyName(definition, lang) {
+  const id = definition?.id;
+  return lang === 'mn' && Object.hasOwn(ENEMY_NAMES_MN, id) ? ENEMY_NAMES_MN[id] : definition?.name || 'Boss';
+}
+
 export function createI18n(language) {
   const lang = language?.toLowerCase().startsWith('mn') ? 'mn' : 'en';
   const t = (key) => COPY[lang][key] || COPY.en[key] || key;

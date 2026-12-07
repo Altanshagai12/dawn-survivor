@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BOSSES } from '../src/data/enemies.js';
 import { TEN_MINUTES_BALANCE } from '../src/config/balance.js';
-import { Spawner } from '../src/game/Spawner.js?build=20261207q';
-import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207r';
-import { EnemySystem } from '../src/game/EnemySystem.js?build=20261207r';
+import { Spawner } from '../src/game/Spawner.js?build=20261207s';
+import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207s';
+import { EnemySystem } from '../src/game/EnemySystem.js?build=20261207s';
 
 function fixture() {
   const enemy = {

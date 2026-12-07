@@ -1,7 +1,8 @@
-import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20261207r';
-import { PlaySettings } from './PlaySettings.js?build=20261203b';
+import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20261207s';
+import { PlaySettings } from './PlaySettings.js?build=20261207s';
+import { enemyName } from './i18n.js?build=20261207s';
 import { ResultActions } from './ResultActions.js?build=20261207a';
-import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20261207r';
+import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20261207s';
 import {
   damageSourceLabel, formatSurvivalTime, formatSurvivalRecord, savedOrDefault,
   survivalLeaderboardEntries,
@@ -75,7 +76,7 @@ export class UIController {
       'choice-title','choice-detail','choice-detail-icon','choice-detail-tree','choice-detail-name',
       'choice-detail-description','choice-detail-path','choice-confirm','reroll-button','hearts','timer','boss-bar','boss-name','boss-fill',
       'xp-fill','level','ammo','result-kicker','result-title','result-score',
-      'result-kills','result-level','result-cause','friends-board','damage-source','toast',
+      'result-kills','result-level','result-cause','friends-board','damage-source','toast','moment-banner',
     ];
     this.el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
   }
@@ -118,6 +119,7 @@ export class UIController {
   }
 
   showMenu() {
+    this.audio?.music.play('menu');
     this.hideAll();
     this.el.menu.classList.remove('hidden');
     this.renderLoadout();
@@ -140,23 +142,25 @@ export class UIController {
     const seconds = Math.max(0, Math.ceil(remaining));
     this.el.timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     this.el['xp-fill'].style.width = `${Math.min(100, state.xp / state.xpNext * 100)}%`;
-    this.el.level.textContent = `LV ${state.level}`;
+    this.el.level.textContent = `${this.i18n.lang === 'mn' ? 'ТҮВ' : 'LV'} ${state.level}`;
     this.el.ammo.textContent = `${state.ammo} / ${state.magazine}`;
   }
 
   showBoss(boss) {
     if (!boss) { this.el['boss-bar'].classList.add('hidden'); return; }
     this.el['boss-bar'].classList.remove('hidden');
-    this.el['boss-name'].textContent = (boss.enemyDef?.name || boss.name || 'BOSS').toUpperCase();
+    this.el['boss-name'].textContent = enemyName(boss.enemyDef || boss, this.i18n.lang).toUpperCase();
     this.el['boss-fill'].style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
   }
 
   choose(cards, { rewardType = 'level', canReroll = false, owned = new Set() } = {}) {
     const chest = rewardType === 'chest';
     const tome = rewardType === 'tome';
-    this.el['choice-kicker'].textContent = tome ? 'BOSS TOME' : chest ? 'BOSS CHEST' : 'LEVEL UP';
-    this.el['choice-title'].textContent = tome ? 'Choose a forbidden Tome'
-      : chest ? 'Claim one eligible upgrade' : this.i18n.t('chooseUpgrade');
+    const mn = this.i18n.lang === 'mn';
+    this.el['choice-kicker'].textContent = tome ? (mn ? 'БОССЫН НОМ' : 'BOSS TOME')
+      : chest ? (mn ? 'БОССЫН АВДАР' : 'BOSS CHEST') : (mn ? 'ТҮВШИН АХИЛАА' : 'LEVEL UP');
+    this.el['choice-title'].textContent = tome ? (mn ? 'Хориотой номоо сонго' : 'Choose a forbidden Tome')
+      : chest ? (mn ? 'Нэг сайжруулалт ав' : 'Claim one eligible upgrade') : this.i18n.t('chooseUpgrade');
     let selectedIndex = -1;
     const copyFor = (card) => ({
       name: this.i18n.lang === 'mn' && card.nameMn ? card.nameMn : card.name,
@@ -186,7 +190,8 @@ export class UIController {
       const card = cards[index];
       const { name, desc, tree } = copyFor(card);
       this.el['choice-detail-icon'].innerHTML = upgradeIconHtml(card);
-      this.el['choice-detail-tree'].textContent = tree || (tome ? 'TOME' : chest ? 'BOSS REWARD' : 'UPGRADE');
+      this.el['choice-detail-tree'].textContent = tree || (tome ? (mn ? 'НОМ' : 'TOME')
+        : chest ? (mn ? 'БОССЫН ШАГНАЛ' : 'BOSS REWARD') : (mn ? 'САЙЖРУУЛАЛТ' : 'UPGRADE'));
       this.el['choice-detail-name'].textContent = name;
       this.el['choice-detail-description'].textContent = desc;
       this.el['choice-detail-path'].innerHTML = upgradePathHtml(card, owned);
@@ -205,7 +210,7 @@ export class UIController {
     this.el['choice-modal'].classList.remove('hidden');
     this.el['reroll-button'].classList.toggle('hidden', !canReroll);
     this.el['choice-confirm'].textContent = rewardType === 'level'
-      ? (this.i18n.lang === 'mn' ? 'СОНГОХ' : 'CHOOSE') : 'CLAIM';
+      ? (mn ? 'СОНГОХ' : 'CHOOSE') : (mn ? 'АВАХ' : 'CLAIM');
     this.el['choice-confirm'].disabled = true;
     return new Promise((resolve) => {
       let settled = false;
@@ -280,6 +285,18 @@ export class UIController {
       row.append(identity, record);
       return row;
     }));
+  }
+
+  // A big centred line for a moment of the run ("BOSS DEFEATED").
+  showBanner(message, duration = 1800) {
+    const banner = this.el['moment-banner'];
+    if (!banner) return;
+    banner.textContent = message;
+    banner.classList.remove('hidden', 'playing');
+    void banner.offsetWidth;
+    banner.classList.add('playing');
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = setTimeout(() => banner.classList.add('hidden'), duration);
   }
 
   toast(message, duration = 1700) {
