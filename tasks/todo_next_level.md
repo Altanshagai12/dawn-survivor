@@ -42,7 +42,7 @@ production-д юу ч гарахгүй.
 - [x] `src/audio/*` (нэг AudioContext, bus, ducking, хувилбар, pan, далд ороход зогсох); Phaser-ийн дуу унтарсан; `src/game/GameSounds.js` тоглолтын бүх мөчийг холбосон (дайсан цохиулах/үхэх, Бөмбөгчин, Нүд, босс архирах/давхих/үхэх, XP өндөр нам өсөх, авдар, түвшин, upgrade, зүрхний цохилт, нумын татах, revive, худалдан авалт, хөгжмийн menu/battle/boss + ялалт/ялагдал/босс sting)
 - [x] Хөгжим / Дуу хоёр унтраалга (mn/en)
 - [x] `audio/suno-brief.md` + `scripts/audio/process-suno.mjs` (+ `suno-dsp.mjs`, `suno-manifest.mjs`; тасдах, түвшин, давталтын цэг, WAV; хөгжмийн MP3-д `@breezystack/lamejs` хэрэгтэй — суулгахаас өмнө асууна)
-- [x] Бүх хөгжим, дуу эффект тоглоомд: 103 SFX + 3 хөгжим + 3 sting, CC0 сангаас (`node scripts/audio/build-library.mjs`, эх файлууд `../dawn-survivor-audio-src/library`). Тоглоом дотор бүх мөч сонсогдсон; 4 буу, 3 skin, босс, UI. Боссын үхлийн дуу "дахин тоглох" бүрт давхардах алдаа олдож засагдсан (`bindBossDefeatedMoment`, тест)
+- [x] Бүх хөгжим, дуу эффект тоглоомд: 103 SFX + 3 хөгжим + 3 sting, CC0 сангаас (`node scripts/audio/build-library.mjs`, эх файлууд `../dawn-survivor-audio-src/library`). Тоглоом дотор бүх мөч сонсогдсон; 4 буу, 3 skin, босс, UI. Боссын үхлийн дуу "дахин тоглох" бүрт давхардах алдаа олдож засагдсан (`bindBossDefeatedMoment`, тест). Эзэмшигч сонсоод баталсан (2026-12-08)
 - [ ] Сонголттой: Pixabay-ийн 6 sting (Cloudflare шалгалтаар татагдаагүй, эзэмшигч өөрөө татвал `library-picks.mjs`-д солино); Suno Pro авбал `process-suno.mjs` дуунуудыг дарж бичнэ
 
 ## 5. Чимэглэл
