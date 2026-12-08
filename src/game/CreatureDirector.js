@@ -6,7 +6,7 @@
 import { CREATURE_ART } from '../config/assets.js?build=20261207s';
 import { isBossCharging } from './EnemyKnockback.js';
 import { holdHitStop } from './HitFeedback.js?build=20261207q';
-import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261207s';
+import { CreatureArtLibrary } from './CreatureArtLibrary.js?build=20261208b';
 import {
   CreatureCorpses, creatureShadowOffset, playCreatureAction, playCreatureMove, resetCreature, restCreature,
 } from './CreatureArt.js?build=20261207s';

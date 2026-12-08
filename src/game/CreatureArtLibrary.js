@@ -1,7 +1,9 @@
 // Which creature atlases are in memory. The three enemies load with the run and
 // stay. A boss atlas is the biggest texture in the game, so it downloads in the
 // background a minute before the boss is due and is freed once its body has faded:
-// the two bosses rarely hold memory at the same time.
+// the two bosses rarely hold memory at the same time. Its picture is decoded off the
+// main thread where the browser allows it (BitmapAtlas.js), so it never stalls a frame.
+import { sharedBitmapAtlasDecoder } from './BitmapAtlas.js?build=20261208b';
 import { CREATURE_ART } from '../config/assets.js?build=20261207s';
 import { BOSSES } from '../data/enemies.js?build=20260828i';
 import { createHeroAnimations, removeHeroAnimations } from './HeroAnimator.js?build=20261207s';
@@ -11,9 +13,13 @@ const RETRY_MS = 5000;
 
 export const ENEMY_ART_IDS = Object.freeze(Object.keys(CREATURE_ART).filter((id) => !CREATURE_ART[id].boss));
 
-function queue(scene, art) {
-  if (!scene.textures.exists(art.key)) scene.load.atlas(art.key, art.atlas, art.json);
-  if (!scene.cache.json.exists(art.manifestKey)) scene.load.json(art.manifestKey, art.manifest);
+function queue(scene, art, { atlas = true, manifest = true } = {}) {
+  if (atlas && !scene.textures.exists(art.key)) scene.load.atlas(art.key, art.atlas, art.json);
+  if (manifest && !scene.cache.json.exists(art.manifestKey)) scene.load.json(art.manifestKey, art.manifest);
+}
+
+function startLoader(scene) {
+  if (!scene.load.isLoading()) scene.load.start();
 }
 
 // Queued from GameScene.preload, so the run starts with every enemy drawn.
@@ -22,11 +28,15 @@ export function preloadEnemyArt(scene) {
 }
 
 export class CreatureArtLibrary {
-  constructor(scene) {
+  constructor(scene, { decoder = sharedBitmapAtlasDecoder() } = {}) {
     this.scene = scene;
+    this.decoder = decoder;
     this.ready = new Map();
     this.requested = new Map();
     this.freed = new Set();
+    this.decoding = new Set();
+    this.bitmaps = new Map();
+    this.closed = false;
   }
 
   // The art and its manifest once both are loaded (animations are made on first use).
@@ -49,10 +59,30 @@ export class CreatureArtLibrary {
     const art = CREATURE_ART[id];
     if (!art || this.get(id)) return;
     const last = this.requested.get(id);
-    if (last != null && now - last < RETRY_MS) return;
+    if (this.decoding.has(id) || (last != null && now - last < RETRY_MS)) return;
     this.requested.set(id, now);
-    queue(this.scene, art);
-    if (!this.scene.load.isLoading()) this.scene.load.start();
+    if (art.boss && this.decoder?.supported && this.scene.renderer?.gl) this.decode(art);
+    else queue(this.scene, art);
+    startLoader(this.scene);
+  }
+
+  // The boss picture goes through the decoder; its small manifest through the loader.
+  // Anything that goes wrong falls back to the loader, which is how it always worked.
+  decode(art) {
+    const { scene } = this;
+    this.decoding.add(art.id);
+    queue(scene, art, { atlas: false });
+    this.decoder.decode(art.atlas, art.json).then(({ bitmap, frames }) => {
+      this.decoding.delete(art.id);
+      if (this.closed || this.freed.has(art.id) || scene.textures.exists(art.key)) { bitmap.close?.(); return; }
+      scene.textures.addAtlas(art.key, bitmap, frames);
+      this.bitmaps.set(art.id, bitmap);
+    }).catch(() => {
+      this.decoding.delete(art.id);
+      if (this.closed || this.freed.has(art.id)) return;
+      queue(scene, art, { manifest: false });
+      startLoader(scene);
+    });
   }
 
   // Enemies are asked for again if their preload failed; bosses a minute ahead.
@@ -78,11 +108,14 @@ export class CreatureArtLibrary {
       if (object.texture?.key === art.key) object.setTexture('__MISSING');
     }
     if (this.scene.textures.exists(art.key)) this.scene.textures.remove(art.key);
+    this.bitmaps.get(id)?.close?.();
+    this.bitmaps.delete(id);
     this.scene.cache.json.remove(art.manifestKey);
   }
 
   // Bosses never outlive the run; the enemies stay loaded for the next one.
   destroy() {
+    this.closed = true;
     Object.values(CREATURE_ART).filter((art) => art.boss).forEach((art) => this.release(art.id));
   }
 }

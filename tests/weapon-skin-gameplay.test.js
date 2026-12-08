@@ -15,7 +15,7 @@ globalThis.Phaser = {
 };
 globalThis.matchMedia = () => ({ matches: false });
 if (!globalThis.navigator) globalThis.navigator = { hardwareConcurrency: 8 };
-const { GameScene } = await import('../src/game/GameScene.js?build=20261208a');
+const { GameScene } = await import('../src/game/GameScene.js?build=20261208b');
 // Heroes still on the original 6x8 art; redrawn heroes are covered by hero-art.test.js.
 const LEGACY_HEROES = Object.values(HEROES).filter((hero) => !Object.hasOwn(CHARACTER_ART, hero.id));
 

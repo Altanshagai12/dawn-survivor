@@ -158,7 +158,7 @@ test('the skin shop opens whether the platform skips or still returns the old li
 
 test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261208a');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261208b');
   let resumed = 0, hud = 0;
   const player = { setVelocity() { return this; }, setAlpha() { return this; }, clearTint() { return this; } };
   const scene = {

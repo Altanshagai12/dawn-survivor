@@ -1,7 +1,7 @@
 import { CHARACTER_ART, FX_ART, HERO_ATLASES, QUIP_BUBBLE, WEAPON_ART, WEAPONLESS_HERO_ATLASES, skinFxArt } from '../config/assets.js?build=20261207s';
 import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207s';
 import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261207s';
-import { CombatReadability } from './CombatReadability.js?build=20261207n';
+import { CombatReadability } from './CombatReadability.js?build=20261208b';
 import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js?build=20261203b';
 import { ReplayRecorder } from '../platform/ReplayRecorder.js?build=20261207s';
@@ -12,8 +12,8 @@ import { TOMES, sampleUpgradeCards } from '../data/upgrades.js?build=20260826b';
 import { WEAPONS } from '../data/weapons.js?build=20261207s';
 import { createCameraFittedBackground } from './BackgroundSystem.js?build=20261207n';
 import { CombatSystem } from './CombatSystem.js?build=20261207s';
-import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261207s';
-import { CreatureDirector } from './CreatureDirector.js?build=20261207s';
+import { preloadEnemyArt } from './CreatureArtLibrary.js?build=20261208b';
+import { CreatureDirector } from './CreatureDirector.js?build=20261208b';
 import { BossBarrierSystem, clampPlayerBodyToBounds } from './BossBarrierSystem.js?build=20261207s';
 import { CharacterAbilitySystem } from './CharacterAbilitySystem.js?build=20261207p';
 import { EnemySystem } from './EnemySystem.js?build=20261207s';
@@ -32,6 +32,7 @@ import { HeroQuips } from './HeroQuips.js?build=20261207s';
 import { GameSounds } from './GameSounds.js?build=20261207s';
 import { bindBossDefeatedMoment } from './BossDefeatMoment.js?build=20261207t';
 import { randomId } from '../platform/randomId.js?build=20261208a';
+import { advancePhysics, followLerp, SMOOTH_ARCADE } from './smoothPhysics.js?build=20261208b';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
 import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207s';
@@ -55,7 +56,7 @@ function sceneCameraZoom(scene) {
 }
 
 export class GameScene extends Phaser.Scene {
-  constructor() { super('game'); }
+  constructor() { super({ key: 'game', physics: { arcade: SMOOTH_ARCADE } }); }
 
   init(selection) {
     this.selection = selection;
@@ -201,6 +202,13 @@ export class GameScene extends Phaser.Scene {
     this.background = background.sprite;
     this.onResize = background.resize;
     this.scale.on('resize', this.onResize);
+    // The ground follows the camera after the camera has moved this frame, not before.
+    this.cameras.main.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.syncGround, this);
+  }
+
+  syncGround(camera) {
+    this.background.tilePositionX = camera.scrollX;
+    this.background.tilePositionY = camera.scrollY;
   }
 
   createGroups() {
@@ -249,7 +257,8 @@ export class GameScene extends Phaser.Scene {
     this.ui.onQuit = () => { this.resumeRun(); this.endRun(false); };
   }
 
-  update(_time, deltaMs) {
+  update(time, deltaMs) {
+    advancePhysics(this.physics.world, time, deltaMs);
     if (this.resumeFromDefeatAt != null) {
       rebaseRunDeadlines(this, Math.max(0, this.time.now - this.resumeFromDefeatAt));
       this.resumeFromDefeatAt = null;
@@ -322,8 +331,8 @@ export class GameScene extends Phaser.Scene {
     if (this.ended) return;
     this.summons.update(deltaSeconds);
     this.upgradeEffects.update(deltaSeconds, input);
-    this.background.tilePositionX = this.cameras.main.scrollX;
-    this.background.tilePositionY = this.cameras.main.scrollY;
+    const lerp = followLerp(deltaMs);
+    this.cameras.main.setLerp(lerp, lerp);
     this.hudAccumulator += deltaSeconds;
     if (this.hudAccumulator >= .08) {
       this.hudAccumulator = 0;
@@ -606,6 +615,7 @@ export class GameScene extends Phaser.Scene {
     this.replayRecorder?.destroy();
     this.ui.onPreferencesChange = null;
     this.scale.off('resize', this.onResize);
+    this.cameras?.main?.off(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.syncGround, this);
     this.game?.registry?.events?.off('changedata-renderResolution', this.onRenderResolution);
     this.inputController?.destroy();
     this.characterAbility?.destroy();

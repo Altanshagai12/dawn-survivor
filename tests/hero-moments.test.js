@@ -106,11 +106,12 @@ test('playing again does not stack the boss-defeated moment: one death, one stin
 
 test('a hit-stop holds the run clock: no time counted, every deadline moved by the pause', () => {
   const enemy = { nextAttack: 5000, status: {}, data: { values: {} } };
-  let paused = 0, resumed = 0, ran = 0;
+  let paused = 0, resumed = 0, ran = 0, stepped = 0;
+  const world = { isPaused: false, update: () => { stepped++; }, step: () => { stepped++; }, postUpdate() {} };
   const scene = {
     endHitStop: GameScene.prototype.endHitStop,
     time: { now: 1000 }, ended: false, choiceOpen: false, hitStopUntil: 0, resumeFromDefeatAt: null,
-    physics: { pause: () => paused++, resume: () => resumed++ },
+    physics: { world, pause: () => { paused++; world.isPaused = true; }, resume: () => { resumed++; world.isPaused = false; } },
     combat: { nextShotAt: 1200 }, enemies: { getChildren: () => [enemy], countActive: () => 1 },
     state: { elapsed: 42 }, bullets: { countActive: () => 0, getChildren: () => [] },
     frameMonitor: { add: () => { ran++; throw new Error('frame ran'); } },
@@ -121,6 +122,7 @@ test('a hit-stop holds the run clock: no time counted, every deadline moved by t
   scene.time.now = 1100;
   GameScene.prototype.update.call(scene, 1100, 16);
   assert.equal(ran, 0, 'the world waits during the stop');
+  assert.equal(stepped, 0, 'no physics step during the stop');
   assert.equal(scene.state.elapsed, 42);
   scene.time.now = 1130;
   assert.throws(() => GameScene.prototype.update.call(scene, 1130, 16), /frame ran/);

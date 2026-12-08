@@ -68,7 +68,7 @@ test('frame monitor measures rolling p95 and counts load without paused wall tim
 
 test('endRun displays results immediately and late save responses cannot update a replay', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261208a');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261208b');
   const originalDocument = globalThis.document;
   globalThis.document = { getElementById: () => null };
   let finish, shown = 0, board = 0;

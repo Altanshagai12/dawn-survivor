@@ -1,5 +1,5 @@
 import { BootScene } from '../../src/game/BootScene.js';
-import { GameScene } from '../../src/game/GameScene.js?build=20261208a';
+import { GameScene } from '../../src/game/GameScene.js?build=20261208b';
 import { singleFlight, startFreshRun } from '../../src/game/runLifecycle.js';
 import { installVisibleResume } from '../../src/game/runtimeLifecycle.js';
 import { UIController } from '../../src/ui/UIController.js?build=20261208a';

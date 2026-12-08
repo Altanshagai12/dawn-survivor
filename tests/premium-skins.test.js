@@ -60,7 +60,7 @@ function framePrincipalAngle(raw, frame) {
 
 test('weapon skins leave the original hero footprint and sampling unchanged', async () => {
   assert.equal(PLAYER_DISPLAY_HEIGHT, 78);
-  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208a', import.meta.url), 'utf8');
+  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208b', import.meta.url), 'utf8');
   assert.match(game, /const scale = PLAYER_DISPLAY_HEIGHT \/ atlas\.frameHeight/);
   assert.doesNotMatch(game, /premiumPlayerDisplayHeight|FilterMode\.NEAREST/);
 });
@@ -247,7 +247,7 @@ test('the runtime lazy-loads selected weapon VFX and audio without premium hero 
   const boot = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/BootScene.js', import.meta.url), 'utf8'));
   const game = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/game/GameScene.js?build=20261208a', import.meta.url), 'utf8'));
+    new URL('../src/game/GameScene.js?build=20261208b', import.meta.url), 'utf8'));
   const presentation = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/SkinPresentation.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(boot, /PREMIUM_SKINS|vfxAtlas/);
