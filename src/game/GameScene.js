@@ -31,6 +31,7 @@ import { createWeaponFx } from './WeaponFx.js?build=20261207s';
 import { HeroQuips } from './HeroQuips.js?build=20261207s';
 import { GameSounds } from './GameSounds.js?build=20261207s';
 import { bindBossDefeatedMoment } from './BossDefeatMoment.js?build=20261207t';
+import { randomId } from '../platform/randomId.js?build=20261208a';
 import { gameDeviceProfile } from './deviceProfile.js?build=20261203b';
 import { movementMultiplier } from './movement.js?build=20260825r';
 import { updateMovementFeedback, updateShotFeedback, updateWeaponCharge } from './PlayerFeedback.js?build=20261207s';
@@ -59,7 +60,7 @@ export class GameScene extends Phaser.Scene {
   init(selection) {
     this.selection = selection;
     this.ended = false;
-    this.runId = crypto.randomUUID();
+    this.runId = randomId();
     this.revivesUsed = 0;
     this.runLedger = {};
     this.resumeFromDefeatAt = null;

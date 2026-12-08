@@ -1,6 +1,7 @@
 import { formatSurvivalTime } from '../ui/uiFormatters.js';
+import { randomId } from './randomId.js?build=20261208a';
 
-export function resultShareData(result, language = 'en', requestId = crypto.randomUUID()) {
+export function resultShareData(result, language = 'en', requestId = randomId()) {
   const mn = language === 'mn';
   const duration = formatSurvivalTime(result.survivalMs);
   const level = `${mn ? 'Түвшин' : 'Level'} ${result.level}`;

@@ -1,4 +1,4 @@
-import { resultShareData } from '../platform/ResultShare.js?build=20261203b';
+import { resultShareData } from '../platform/ResultShare.js?build=20261208a';
 import { shareReplay } from '../platform/FeedReplayShare.js?build=20261203b';
 
 export class ResultActions {

@@ -6,7 +6,7 @@ import { WEAPONS } from '../src/data/weapons.js';
 import { applySkinEntitlements, weaponSkinOptions } from '../src/data/weaponSkins.js?build=20261207s';
 import { SKIN_STORE_CATALOG } from '../src/data/skinProducts.js?build=20261207s';
 import { bindSkinSwipe, skinSwipeStep } from '../src/ui/skinSwipe.js';
-import { UIController } from '../src/ui/UIController.js?build=20261207s';
+import { UIController } from '../src/ui/UIController.js?build=20261208a';
 import { WeaponLoadoutController } from '../src/ui/WeaponLoadoutController.js?build=20261207s';
 
 function element() {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reviveFixture } from './helpers/revive-fixture.js';
 import { accountRunResult, rebaseRunDeadlines } from '../src/game/RunContinuation.js?build=20261203b';
-import { resultShareData } from '../src/platform/ResultShare.js?build=20261203b';
+import { resultShareData } from '../src/platform/ResultShare.js?build=20261208a';
 import { REVIVE_PRICE, reviveKey } from '../src/commerce/ReviveCommerce.js?build=20261207a';
 import { matchesSkinCatalog, SKIN_STORE_CATALOG, SKIN_STORE_VERSION, CONTINUE_STORE_VERSION } from '../src/data/skinProducts.js?build=20261207s';
 import { initPlatform } from '../src/platform/usion.js?build=20261207a';
@@ -80,7 +80,7 @@ test('the platform can pay only for a signed-in player whose SDK settles', async
 });
 
 test('result screen shows the life only when payable and revives once the payment resolves', async () => {
-  const { ResultActions } = await import('../src/ui/ResultActions.js?build=20261207a');
+  const { ResultActions } = await import('../src/ui/ResultActions.js?build=20261208a');
   const previous = globalThis.document;
   const elements = new Map();
   const element = (id) => {
@@ -158,7 +158,7 @@ test('the skin shop opens whether the platform skips or still returns the old li
 
 test('revive restores exactly one HP once without resetting progression, and resumes the scene', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261207t');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261208a');
   let resumed = 0, hud = 0;
   const player = { setVelocity() { return this; }, setAlpha() { return this; }, clearTint() { return this; } };
   const scene = {
