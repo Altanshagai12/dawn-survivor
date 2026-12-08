@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gameDeviceProfile } from '../src/game/deviceProfile.js?build=20261203b';
-import { FrameMonitor, normalizePreferences, visualBudget, loadPreferences } from '../src/game/PlayPreferences.js?build=20261207s';
+import { FrameMonitor, normalizePreferences, visualBudget, loadPreferences } from '../src/game/PlayPreferences.js?build=20261208c';
 import { ResultSync } from '../src/platform/ResultSync.js?build=20261203b';
 import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207s';
 
@@ -68,7 +68,7 @@ test('frame monitor measures rolling p95 and counts load without paused wall tim
 
 test('endRun displays results immediately and late save responses cannot update a replay', async () => {
   globalThis.Phaser = { Scene: class {} };
-  const { GameScene } = await import('../src/game/GameScene.js?build=20261208b');
+  const { GameScene } = await import('../src/game/GameScene.js?build=20261208c');
   const originalDocument = globalThis.document;
   globalThis.document = { getElementById: () => null };
   let finish, shown = 0, board = 0;

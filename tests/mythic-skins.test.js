@@ -150,7 +150,7 @@ test('skin storefront uses optimized card, VFX, weapon, and five-file audio asse
 });
 
 test('runtime loads the selected weapon skin while retaining original hero facing', async () => {
-  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208b', import.meta.url), 'utf8');
+  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208c', import.meta.url), 'utf8');
   assert.match(game, /skinWeaponKey/);
   assert.match(game, /skin\.weaponArt\[this\.selection\.weaponId\]/);
   assert.match(game, /mirrorLeft: true/);

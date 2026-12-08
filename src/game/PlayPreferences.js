@@ -16,6 +16,24 @@ export function loadPreferences(storage = globalThis.localStorage) {
 export function savePreferences(value, storage = globalThis.localStorage) {
   try { storage.setItem(KEY, JSON.stringify(normalizePreferences(value))); } catch { /* private browsing */ }
 }
+// The first seconds of a run (shaders compiling, pictures reaching the GPU) say
+// nothing about how well the phone keeps up, so they are never measured.
+export const FRAME_WARMUP_S = 3;
+const SLOW_P95_MS = 28;
+const FAST_P95_MS = 19;
+const STILL_SLOW_MS = 3000;
+
+// Long frames halve the effects first. Only if frames are still long a few seconds
+// after that does the canvas drop to 2x (for the rest of the session).
+export function frameBudget({ reduced = false, reducedAt = 0 } = {}, p95, now) {
+  if (p95 > SLOW_P95_MS) {
+    const since = reduced ? reducedAt : now;
+    return { reduced: true, reducedAt: since, dropResolution: now - since >= STILL_SLOW_MS };
+  }
+  if (p95 < FAST_P95_MS) return { reduced: false, reducedAt: 0, dropResolution: false };
+  return { reduced, reducedAt, dropResolution: false };
+}
+
 export function visualBudget(base, reduced) {
   return {
     ...base,

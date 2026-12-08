@@ -21,7 +21,7 @@ test('static gameplay uses authenticated platform commerce and preserves legacy 
   assert.match(purchaseApi, /verify-pending/);
   assert.match(purchaseApi, /already_settled/);
   const skins = await readFile(new URL('../src/data/skins.js', import.meta.url), 'utf8');
-  const main = await readFile(new URL('../src/main.js?build=20261208b', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js?build=20261208c', import.meta.url), 'utf8');
   assert.match(skins, /SKIN_ACCESS_MODE = 'paid'/);
   assert.match(main, /new SkinCommerce/);
 });
@@ -44,7 +44,7 @@ test('runtime uses Phaser 4 group iteration and real Usion SDK calls', async () 
 
 test('mobile boots directly into automatic landscape with dedicated Hina ability input', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const main = await readFile(new URL('../src/main.js?build=20261208b', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js?build=20261208c', import.meta.url), 'utf8');
   const orientation = await readFile(new URL('../src/ui/orientation.js', import.meta.url), 'utf8');
   const input = await readFile(new URL('../src/game/InputController.js', import.meta.url), 'utf8');
   const weaponAudio = await readFile(new URL('../src/game/PremiumWeaponAudio.js?build=20261207s', import.meta.url), 'utf8');
@@ -60,10 +60,10 @@ test('mobile boots directly into automatic landscape with dedicated Hina ability
   assert.match(css, /html\.mobile-rotated #app/);
   assert.match(css, /rotate\(90deg\)/);
   assert.match(css, /#game canvas[^}]*width:\s*100%\s*!important[^}]*height:\s*100%\s*!important/s);
-  assert.match(main, /GameScene\.js\?build=20261208b/);
+  assert.match(main, /GameScene\.js\?build=20261208c/);
   assert.match(main, /runLifecycle\.js\?build=20260901i/);
-  assert.match(main, /UIController\.js\?build=20261208a/);
-  assert.match(html, /main\.js\?build=20261208b/);
+  assert.match(main, /UIController\.js\?build=20261208c/);
+  assert.match(html, /main\.js\?build=20261208c/);
   assert.match(html, /weapon-shop\.css\?build=20260903f/);
   assert.match(html, /loadout\.css\?build=20260903d/);
   // Phaser 4 has no game-wide resolution setting: the canvas itself is sized by density.

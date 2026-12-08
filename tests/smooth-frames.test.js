@@ -245,3 +245,42 @@ test('damage numbers reuse their text objects instead of making new ones', () =>
   numbers.update(400);
   assert.equal(numbers.active, MAX_LABELS, 'never more on screen than before');
 });
+
+globalThis.Phaser ??= { Scene: class {}, BlendModes: { ADD: 1 }, Math: { Linear: (a, b, t) => a + (b - a) * t } };
+const { GameScene } = await import('../src/game/GameScene.js');
+const { FRAME_WARMUP_S, frameBudget } = await import('../src/game/PlayPreferences.js');
+
+test('a resize keeps the camera on the hero instead of jumping off and sliding back', () => {
+  const scrolls = [];
+  // Phaser has already resized the camera (2436 -> 1624 wide); its scroll is untouched.
+  const camera = { width: 1624, height: 750, midPoint: { x: 300, y: -40 }, setScroll: (x, y) => scrolls.push([x, y]) };
+  GameScene.prototype.keepCameraCentre.call({ cameras: { main: camera } });
+  assert.deepEqual(scrolls, [[300 - 812, -40 - 375]], 'the middle of the view stays where it was');
+});
+
+test('loading hitches at the start of a run are never measured', () => {
+  let measured = 0;
+  const scene = {
+    time: { now: 1000 }, ended: false, choiceOpen: false, hitStopUntil: 0, resumeFromDefeatAt: null,
+    physics: { world: null }, state: { elapsed: FRAME_WARMUP_S - .1 },
+    bullets: { countActive: () => 0 }, enemies: { countActive: () => 0 },
+    frameMonitor: { add: () => { measured += 1; } },
+    readability: { update: () => { throw new Error('went on'); } },
+  };
+  assert.throws(() => GameScene.prototype.update.call(scene, 1000, 40), /went on/);
+  assert.equal(measured, 0);
+  scene.state.elapsed = FRAME_WARMUP_S;
+  assert.throws(() => GameScene.prototype.update.call(scene, 1016, 16), /went on/);
+  assert.equal(measured, 1);
+});
+
+test('long frames halve the effects first; the canvas drops to 2x only if still slow later', () => {
+  let budget = frameBudget({}, 30, 10_000);
+  assert.deepEqual(budget, { reduced: true, reducedAt: 10_000, dropResolution: false }, 'one slow check is not enough');
+  budget = frameBudget(budget, 31, 12_000);
+  assert.equal(budget.dropResolution, false);
+  assert.equal(budget.reducedAt, 10_000, 'the clock starts at the first slow check');
+  assert.equal(frameBudget(budget, 24, 13_000).reduced, true, 'in between keeps what it had');
+  assert.equal(frameBudget(budget, 29, 13_000).dropResolution, true, 'still slow three seconds on');
+  assert.deepEqual(frameBudget(budget, 16, 13_000), { reduced: false, reducedAt: 0, dropResolution: false });
+});

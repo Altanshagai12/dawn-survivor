@@ -1,6 +1,6 @@
 import { CHARACTER_ART, FX_ART, HERO_ATLASES, QUIP_BUBBLE, WEAPON_ART, WEAPONLESS_HERO_ATLASES, skinFxArt } from '../config/assets.js?build=20261207s';
 import { createHeroAnimations, HeroAnimator, removeHeroAnimations } from './HeroAnimator.js?build=20261207s';
-import { FrameMonitor, visualBudget } from './PlayPreferences.js?build=20261207s';
+import { FRAME_WARMUP_S, FrameMonitor, frameBudget, visualBudget } from './PlayPreferences.js?build=20261208c';
 import { CombatReadability } from './CombatReadability.js?build=20261208b';
 import { ResultSync } from '../platform/ResultSync.js?build=20261203b';
 import { accountRunResult, rebaseRunDeadlines } from './RunContinuation.js?build=20261203b';
@@ -85,6 +85,7 @@ export class GameScene extends Phaser.Scene {
     this.frameMonitor = new FrameMonitor();
     this.deferredVolleys = 0;
     this.autoReduced = false;
+    this.autoReducedAt = 0;
     this.diagnosticsAt = 0;
     this.quips = null;
     this.sounds = null;
@@ -200,10 +201,20 @@ export class GameScene extends Phaser.Scene {
     const background = createCameraFittedBackground(this, 'ashen-map', sceneCameraZoom(this));
     this.backgroundFit = background;
     this.background = background.sprite;
-    this.onResize = background.resize;
+    this.onResize = (size) => {
+      background.resize(size);
+      this.keepCameraCentre();
+    };
     this.scale.on('resize', this.onResize);
     // The ground follows the camera after the camera has moved this frame, not before.
     this.cameras.main.on(Phaser.Cameras.Scene2D.Events.FOLLOW_UPDATE, this.syncGround, this);
+  }
+
+  // Phaser resizes the camera (the canvas dropping to 2x, a browser bar) without
+  // moving its scroll, so the view jumped off the hero and slid back: keep the centre.
+  keepCameraCentre() {
+    const camera = this.cameras.main;
+    camera.setScroll(camera.midPoint.x - camera.width / 2, camera.midPoint.y - camera.height / 2);
   }
 
   syncGround(camera) {
@@ -271,16 +282,18 @@ export class GameScene extends Phaser.Scene {
       if (this.time.now < this.hitStopUntil) return;
       this.endHitStop();
     }
-    this.frameMonitor.add(deltaMs, this.bullets.countActive(true), this.enemies.countActive(true));
+    if (this.state.elapsed >= FRAME_WARMUP_S) {
+      this.frameMonitor.add(deltaMs, this.bullets.countActive(true), this.enemies.countActive(true));
+    }
     this.readability.update(this.time.now);
     if (this.time.now >= this.diagnosticsAt) {
       this.diagnosticsAt = this.time.now + 1000;
       const stats = this.frameMonitor.snapshot();
       if (this.frameMonitor.samples.length >= 120) {
-        if (stats.p95 > 28) this.autoReduced = true;
-        else if (stats.p95 < 19) this.autoReduced = false;
-        // Still slow with effects reduced: draw at 2x for the rest of the session.
-        if (this.autoReduced && this.renderResolution > 2) this.game.registry.get('renderControl')?.cap(2);
+        const budget = frameBudget({ reduced: this.autoReduced, reducedAt: this.autoReducedAt }, stats.p95, this.time.now);
+        this.autoReduced = budget.reduced;
+        this.autoReducedAt = budget.reducedAt;
+        if (budget.dropResolution && this.renderResolution > 2) this.game.registry.get('renderControl')?.cap(2);
       }
       this.applyPreferences();
       const display = document.getElementById('performance-display');

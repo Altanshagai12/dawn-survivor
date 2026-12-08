@@ -1,5 +1,5 @@
 import { selectedWeaponSkin } from '../data/weaponSkins.js?build=20261207s';
-import { PlaySettings } from './PlaySettings.js?build=20261207s';
+import { PlaySettings } from './PlaySettings.js?build=20261208c';
 import { enemyName } from './i18n.js?build=20261207s';
 import { ResultActions } from './ResultActions.js?build=20261208a';
 import { WeaponLoadoutController } from './WeaponLoadoutController.js?build=20261207s';

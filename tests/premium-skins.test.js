@@ -60,7 +60,7 @@ function framePrincipalAngle(raw, frame) {
 
 test('weapon skins leave the original hero footprint and sampling unchanged', async () => {
   assert.equal(PLAYER_DISPLAY_HEIGHT, 78);
-  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208b', import.meta.url), 'utf8');
+  const game = await readFile(new URL('../src/game/GameScene.js?build=20261208c', import.meta.url), 'utf8');
   assert.match(game, /const scale = PLAYER_DISPLAY_HEIGHT \/ atlas\.frameHeight/);
   assert.doesNotMatch(game, /premiumPlayerDisplayHeight|FilterMode\.NEAREST/);
 });
@@ -247,7 +247,7 @@ test('the runtime lazy-loads selected weapon VFX and audio without premium hero 
   const boot = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/BootScene.js', import.meta.url), 'utf8'));
   const game = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/game/GameScene.js?build=20261208b', import.meta.url), 'utf8'));
+    new URL('../src/game/GameScene.js?build=20261208c', import.meta.url), 'utf8'));
   const presentation = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/game/SkinPresentation.js', import.meta.url), 'utf8'));
   assert.doesNotMatch(boot, /PREMIUM_SKINS|vfxAtlas/);
@@ -306,7 +306,7 @@ test('weapon selection renders independent carousel art and starts the selected 
   const controller = await import('node:fs/promises').then(({ readFile }) => readFile(
     new URL('../src/ui/WeaponLoadoutController.js?build=20261207s', import.meta.url), 'utf8'));
   const ui = await import('node:fs/promises').then(({ readFile }) => readFile(
-    new URL('../src/ui/UIController.js?build=20261208a', import.meta.url), 'utf8'));
+    new URL('../src/ui/UIController.js?build=20261208c', import.meta.url), 'utf8'));
   assert.match(controller, /this\.previewSkin\(weapon\.id\)/);
   assert.match(controller, /weaponArtForSkin\(options\[/);
   assert.match(controller, /setWeaponSkin\(this\.profile, weaponId,/);
