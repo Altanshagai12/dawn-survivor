@@ -253,7 +253,11 @@ export class EnemySystem {
 
   damagePlayer(amount, source = DAMAGE_SOURCE.UNKNOWN) {
     const now = this.scene.time.now;
-    if (this.scene.ended || this.updatePlayerInvulnerability(now)) return false;
+    // An upgrade choice freezes the world, so a hit from the same physics step that
+    // opened it does not land. A death behind the open choice left the choice
+    // waiting forever, and a paid life then resumed into a frozen run.
+    if (this.scene.ended || this.scene.choiceOpen) return false;
+    if (this.updatePlayerInvulnerability(now)) return false;
     const result = this.scene.state.takeDamage(amount);
     this.lastDamageSource = source;
     this.scene.ui.showDamageSource?.(source);

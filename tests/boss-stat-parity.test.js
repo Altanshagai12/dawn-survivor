@@ -4,7 +4,7 @@ import { BOSSES } from '../src/data/enemies.js';
 import { TEN_MINUTES_BALANCE } from '../src/config/balance.js';
 import { Spawner } from '../src/game/Spawner.js?build=20261207s';
 import { CombatSystem } from '../src/game/CombatSystem.js?build=20261207s';
-import { EnemySystem } from '../src/game/EnemySystem.js?build=20261207s';
+import { EnemySystem } from '../src/game/EnemySystem.js?build=20261208d';
 
 function fixture() {
   const enemy = {

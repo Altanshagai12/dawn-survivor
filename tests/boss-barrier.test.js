@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { TEN_MINUTES_BALANCE } from '../src/config/balance.js';
-import { BossBarrierSystem, clampPlayerBodyToBounds } from '../src/game/BossBarrierSystem.js?build=20261207s';
-import { DAMAGE_SOURCE } from '../src/game/EnemySystem.js?build=20261207s';
+import { BossBarrierSystem, clampPlayerBodyToBounds } from '../src/game/BossBarrierSystem.js?build=20261208d';
+import { DAMAGE_SOURCE } from '../src/game/EnemySystem.js?build=20261208d';
 
 test('Shub barrier fills the view, damages once, and bounces the player inward', () => {
   const previousPhaser = globalThis.Phaser;

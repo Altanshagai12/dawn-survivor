@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   DAMAGE_SOURCE, EnemySystem, PLAYER_INVULNERABILITY_BLINK_MS, PLAYER_INVULNERABILITY_MS,
-} from '../src/game/EnemySystem.js?build=20261207s';
+} from '../src/game/EnemySystem.js?build=20261208d';
 import { WEAPON_SKIN_ALPHA } from '../src/game/SkinPresentation.js';
 
 function makeAlphaNode(alpha) {
@@ -88,6 +88,31 @@ test('one hit grants synchronized i-frames that block every stacked damage sourc
     assert.equal(scene.state.isInvincible, false);
     assert.equal(scene.player.alpha, 1);
     assert.equal(scene.weaponSkin.weapon.alpha, WEAPON_SKIN_ALPHA);
+  } finally {
+    globalThis.Phaser = previousPhaser;
+  }
+});
+
+test('a hit in the step that opened an upgrade choice never lands, so the run cannot end behind it', () => {
+  const previousPhaser = globalThis.Phaser;
+  globalThis.Phaser = { TintModes: { FILL: 1 } };
+  try {
+    const scene = makeScene();
+    let ends = 0;
+    scene.endRun = () => { ends += 1; };
+    scene.state.takeDamage = () => { scene.damageTaken = (scene.damageTaken || 0) + 1; return { blocked: false, dead: true }; };
+    const system = new EnemySystem(scene);
+
+    scene.choiceOpen = true;
+    for (const source of Object.values(DAMAGE_SOURCE)) assert.equal(system.damagePlayer(99, source), false);
+    assert.equal(scene.damageTaken, undefined);
+    assert.equal(ends, 0);
+    assert.equal(system.playerInvulnerableUntil, 0, 'a refused hit starts no i-frames');
+
+    scene.choiceOpen = false;
+    assert.equal(system.damagePlayer(99, DAMAGE_SOURCE.ENEMY), true);
+    assert.equal(scene.damageTaken, 1);
+    assert.equal(ends, 1);
   } finally {
     globalThis.Phaser = previousPhaser;
   }
